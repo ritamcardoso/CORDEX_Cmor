@@ -8,6 +8,7 @@
 #   ./run.sh fpsurb 2015 2020 soil fx    only the varsets soil and fx
 #   ./run.sh -n fpsurb 2015 2020         dry run: checks and shows what would be submitted
 #   ./run.sh -a fpsurb 2015 2020         daily and monthly files from the output (tools/aggregate.sh)
+#   ./run.sh -a -f 6hr cordex 2015 2020  6-hourly files from the 1hr/3hr ones (-f 3hr|6hr|sub|day|mon|both)
 # It works out the dates and year_lim, checks the setup, and calls submit.sh
 # (README.md §0). The job settings still come from env.site.sh and config/.
 #----------------------------------------------------------------
@@ -31,6 +32,8 @@ Usage: $0 [-n] [-c] <experiment> <first year> [<last year>] [<varset> ...]
   -a            aggregation job instead (scripts/run_aggregate.sh): daily and
                 monthly files from the files already written; the names after
                 the years are then variables (e.g. tas pr), not varsets
+  -f <freq>     with -a: the frequencies to write (aggregate.sh -f): day, mon or
+                both (default), 3hr, 6hr or sub (3hr and 6hr, from the finer files)
   -n            dry run: do the checks and show the commands, submit nothing
 
 Examples:
@@ -41,17 +44,22 @@ EOF
   exit 1
 }
 
-DRY=0; CHAIN=0; AGG=0
-while getopts "ncah" opt; do
+DRY=0; CHAIN=0; AGG=0; AGG_FREQ=""
+while getopts "ncaf:h" opt; do
   case "$opt" in
     n) DRY=1 ;;
     c) CHAIN=1 ;;
     a) AGG=1 ;;
+    f) AGG_FREQ="$OPTARG" ;;
     *) usage ;;
   esac
 done
 shift $((OPTIND - 1))
 [ $# -ge 2 ] || usage
+if [ -n "$AGG_FREQ" ]; then
+  [ "$AGG" = 1 ] || { echo "-f is for the aggregation job (-a)." >&2; exit 1; }
+  case "$AGG_FREQ" in day|mon|both|3hr|6hr|sub) ;; *) echo "-f: day, mon, both, 3hr, 6hr or sub." >&2; exit 1 ;; esac
+fi
 
 EXP="$1"; Y1="$2"; shift 2
 Y2="$Y1"
@@ -135,7 +143,7 @@ done <<< "$exp_info"
 
 cmds=()
 if [ "$AGG" = 1 ]; then
-  echo "  aggregation (daily and monthly files) of ${VSETS[*]:-every variable with files}"
+  echo "  aggregation (${AGG_FREQ:-day and mon} files) of ${VSETS[*]:-every variable with files}"
   cmds+=("run_aggregate.sh ${Y1} ${Y2} ${VSETS[*]}")
 elif [ ${#VSETS[@]} -eq 0 ]; then
   echo "  every stream in ORDER: ${order}"
@@ -147,10 +155,12 @@ else
 fi
 
 for c in "${cmds[@]}"; do
-  echo "+ CMOR_EXPERIMENT=${EXP} CMOR_VARSETS=${LAYOUT} ./submit.sh ${c}"
+  echo "+ CMOR_EXPERIMENT=${EXP} CMOR_VARSETS=${LAYOUT}${AGG_FREQ:+ AGGREGATE_FREQ=${AGG_FREQ}} ./submit.sh ${c}"
   if [ "$DRY" = 0 ]; then
+    # (the frequency goes to the job in AGGREGATE_FREQ, not as an option: sbatch wrappers
+    # such as ecsbatch read the options after the script name as their own)
     # shellcheck disable=SC2086
-    CMOR_EXPERIMENT="$EXP" EXPERIMENT="$EXP" CMOR_VARSETS="$LAYOUT" "$SUBMIT" $c
+    CMOR_EXPERIMENT="$EXP" EXPERIMENT="$EXP" CMOR_VARSETS="$LAYOUT" AGGREGATE_FREQ="$AGG_FREQ" "$SUBMIT" $c
   fi
 done
 [ "$DRY" = 1 ] && echo "Dry run: nothing submitted."

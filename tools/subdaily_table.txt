@@ -1,0 +1,381 @@
+# tools/subdaily_table.txt — 3-hourly and 6-hourly datasets of the CORDEX-CMIP6 CMOR tables
+# (WCRP-CORDEX/data-request-table, cmor-table/datasets.csv, commit 3669ca7 of 17 November 2026),
+# made by tools/aggregate.sh -f 3hr|6hr|sub from the finer files (1hr, or 3hr for 6hr).
+# Columns (separated by |): variable | frequency | method | cell_methods | long_name
+# method: point (the values at the hours that are multiples of the step) or mean (the mean
+# of the finer values in each window, windows from 00 UTC). Regenerate when the tables change.
+abs1000aer|3hr|point|area: mean time: point|Ambient Aerosol Absorption Optical Thickness at 1000 nm
+abs350aer|3hr|point|area: mean time: point|Ambient Aerosol Absorption Optical Thickness at 350 nm
+abs440aer|3hr|point|area: mean time: point|Ambient Aerosol Absorption Optical Thickness at 440 nm
+abs550aer|6hr|point|area: mean time: point|Ambient Aerosol Absorption Optical Thickness at 550 nm
+abs870aer|3hr|point|area: mean time: point|Ambient Aerosol Absorption Optical Thickness at 870 nm
+asy1000aer|3hr|point|area: mean time: point|Aerosol Asymmetry Parameter at 1000 nm
+asy350aer|3hr|point|area: mean time: point|Aerosol Asymmetry Parameter at 350 nm
+asy440aer|3hr|point|area: mean time: point|Aerosol Asymmetry Parameter at 440 nm
+asy550aer|6hr|point|area: mean time: point|Aerosol Asymmetry Parameter at 550 nm
+asy870aer|3hr|point|area: mean time: point|Aerosol Asymmetry Parameter at 870 nm
+cape|3hr|point|area: mean time: point|Convective Available Potential Energy
+cape|6hr|point|area: mean time: point|Convective Available Potential Energy
+cdnc|3hr|point|area: mean time: point|Cloud Liquid Droplet Number Concentration
+cin|6hr|point|area: mean time: point|Convective Inhibition
+clh|6hr|mean|area: time: mean|High Level Cloud Fraction
+clivi|6hr|point|area: mean time: point|Ice Water Path
+cll|6hr|mean|area: time: mean|Low Level Cloud Fraction
+clm|6hr|mean|area: time: mean|Mid Level Cloud Fraction
+clt|3hr|mean|area: time: mean|Total Cloud Cover Percentage
+clt|6hr|mean|area: time: mean|Total Cloud Cover Percentage
+clwvi|3hr|point|area: mean time: point|Condensed Water Path
+clwvi|6hr|point|area: mean time: point|Condensed Water Path
+drybc|6hr|mean|area: time: mean|Dry Deposition Rate of Black Carbon
+drydust|6hr|mean|area: time: mean|Dry Deposition Rate of Dust
+drynh4|6hr|mean|area: time: mean|Dry Deposition Rate of Ammonium
+dryno3|6hr|mean|area: time: mean|Dry Deposition Rate of Nitrate
+dryoa|6hr|mean|area: time: mean|Dry Deposition Rate of Organic Matter
+dryso4|6hr|mean|area: time: mean|Dry Deposition Rate of Sulfate
+dryss|6hr|mean|area: time: mean|Dry Deposition Rate of Sea-Salt
+evspsbl|3hr|mean|area: time: mean|Evaporation Including Sublimation and Transpiration
+evspsbl|6hr|mean|area: time: mean|Evaporation Including Sublimation and Transpiration
+evspsblpot|6hr|mean|area: mean where land time: mean|Potential Evapotranspiration
+ext550aer|3hr|point|area: mean time: point|Aerosol Extinction Coefficient
+hfls|3hr|mean|area: time: mean|Surface Upward Latent Heat Flux
+hfls|6hr|mean|area: time: mean|Surface Upward Latent Heat Flux
+hfso|3hr|mean|area: time: mean|Ground Heat Flux
+hfso|6hr|mean|area: time: mean|Ground Heat Flux
+hfss|3hr|mean|area: time: mean|Surface Upward Sensible Heat Flux
+hfss|6hr|mean|area: time: mean|Surface Upward Sensible Heat Flux
+hurs|6hr|point|area: mean time: point|Near-Surface Relative Humidity
+hus10|3hr|point|area: mean time: point|Specific Humidity at 10hPa
+hus10|6hr|point|area: mean time: point|Specific Humidity at 10hPa
+hus100|3hr|point|area: mean time: point|Specific Humidity at 100hPa
+hus100|6hr|point|area: mean time: point|Specific Humidity at 100hPa
+hus1000|3hr|point|area: mean time: point|Specific Humidity at 1000hPa
+hus1000|6hr|point|area: mean time: point|Specific Humidity at 1000hPa
+hus150|3hr|point|area: mean time: point|Specific Humidity at 150hPa
+hus150|6hr|point|area: mean time: point|Specific Humidity at 150hPa
+hus20|3hr|point|area: mean time: point|Specific Humidity at 20hPa
+hus20|6hr|point|area: mean time: point|Specific Humidity at 20hPa
+hus200|3hr|point|area: mean time: point|Specific Humidity at 200hPa
+hus200|6hr|point|area: mean time: point|Specific Humidity at 200hPa
+hus250|3hr|point|area: mean time: point|Specific Humidity at 250hPa
+hus250|6hr|point|area: mean time: point|Specific Humidity at 250hPa
+hus30|3hr|point|area: mean time: point|Specific Humidity at 30hPa
+hus30|6hr|point|area: mean time: point|Specific Humidity at 30hPa
+hus300|3hr|point|area: mean time: point|Specific Humidity at 300hPa
+hus300|6hr|point|area: mean time: point|Specific Humidity at 300hPa
+hus400|3hr|point|area: mean time: point|Specific Humidity at 400hPa
+hus400|6hr|point|area: mean time: point|Specific Humidity at 400hPa
+hus50|3hr|point|area: mean time: point|Specific Humidity at 50hPa
+hus50|6hr|point|area: mean time: point|Specific Humidity at 50hPa
+hus500|3hr|point|area: mean time: point|Specific Humidity at 500hPa
+hus500|6hr|point|area: mean time: point|Specific Humidity at 500hPa
+hus50m|6hr|point|area: mean time: point|Specific Humidity at 50m
+hus600|3hr|point|area: mean time: point|Specific Humidity at 600hPa
+hus600|6hr|point|area: mean time: point|Specific Humidity at 600hPa
+hus70|3hr|point|area: mean time: point|Specific Humidity at 70hPa
+hus70|6hr|point|area: mean time: point|Specific Humidity at 70hPa
+hus700|3hr|point|area: mean time: point|Specific Humidity at 700hPa
+hus700|6hr|point|area: mean time: point|Specific Humidity at 700hPa
+hus750|3hr|point|area: mean time: point|Specific Humidity at 750hPa
+hus750|6hr|point|area: mean time: point|Specific Humidity at 750hPa
+hus850|3hr|point|area: mean time: point|Specific Humidity at 850hPa
+hus850|6hr|point|area: mean time: point|Specific Humidity at 850hPa
+hus925|3hr|point|area: mean time: point|Specific Humidity at 925hPa
+hus925|6hr|point|area: mean time: point|Specific Humidity at 925hPa
+huss|6hr|point|area: mean time: point|Near-Surface Specific Humidity
+li|6hr|point|area: mean time: point|Lifted Index
+mrfso|6hr|point|area: mean where land time: point|Soil Frozen Water Content
+mrfsos|6hr|point|area: mean where land time: point|Frozen Water Content in Upper Portion of Soil Column
+mrro|6hr|mean|area: mean where land time: mean|Total Runoff
+mrros|6hr|mean|area: mean where land time: mean|Surface Runoff
+mrsfl|6hr|point|area: mean where land time: point|Frozen Water Content of Soil Layer
+mrso|6hr|point|area: mean where land time: point|Total Soil Moisture Content
+mrsol|6hr|point|area: mean where land time: point|Total Water Content of Soil Layer
+mrsos|3hr|point|area: mean where land time: point|Moisture in Upper Portion of Soil Column
+mrsos|6hr|point|area: mean where land time: point|Moisture in Upper Portion of Soil Column
+od1000aer|3hr|point|area: mean time: point|Ambient Aerosol Optical Thickness at 1000nm
+od350aer|3hr|point|area: mean time: point|Ambient Aerosol Optical Thickness at 350nm
+od440aer|3hr|point|area: mean time: point|Ambient Aerosol Optical Thickness at 440nm
+od550aer|6hr|point|area: mean time: point|Ambient Aerosol Optical Thickness at 550nm
+od550bc|6hr|point|area: mean time: point|Black Carbon Aerosol Optical Thickness at 550nm
+od550dust|6hr|point|area: mean time: point|Dust Aerosol Optical Thickness at 550nm
+od550lt1aer|6hr|point|area: mean time: point|Ambient Fine Aerosol Optical Thickness at 550nm
+od550nh4|6hr|point|area: mean time: point|Ammonium Aerosol Optical Thickness at 550nm
+od550no3|6hr|point|area: mean time: point|Nitrate Aerosol Optical Thickness at 550nm
+od550oa|6hr|point|area: mean time: point|Organic Matter Aerosol Optical Thickness at 550nm
+od550so4|6hr|point|area: mean time: point|Sulfate Aerosol Optical Thickness at 550nm
+od550soa|6hr|point|area: mean time: point|Secondary Organic Aerosol Optical Thickness at 550nm
+od550ss|6hr|point|area: mean time: point|Sea-Salt Aerosol Optical Thickness at 550nm
+od870aer|3hr|point|area: mean time: point|Ambient Aerosol Optical Thickness at 870nm
+pr|6hr|mean|area: time: mean|Precipitation
+prc|6hr|mean|area: time: mean|Convective Precipitation
+prsn|3hr|mean|area: time: mean|Snowfall Flux
+prsn|6hr|mean|area: time: mean|Snowfall Flux
+prw|3hr|point|area: mean time: point|Water Vapor Path
+prw|6hr|point|area: mean time: point|Water Vapor Path
+ps|6hr|point|area: mean time: point|Surface Air Pressure
+psl|3hr|point|area: mean time: point|Sea Level Pressure
+psl|6hr|point|area: mean time: point|Sea Level Pressure
+rlds|6hr|mean|area: time: mean|Surface Downwelling Longwave Radiation
+rldsaf|6hr|mean|area: time: mean|Surface Downwelling Aerosol-Free Longwave Radiation
+rldscs|6hr|mean|area: time: mean|Surface Downwelling Clear-Sky Longwave Radiation
+rldscsaf|6hr|mean|area: time: mean|Surface Downwelling Clear-Sky, Aerosol-Free Longwave Radiation
+rlus|6hr|mean|area: time: mean|Surface Upwelling Longwave Radiation
+rlusaf|6hr|mean|area: time: mean|Surface Upwelling Aerosol-Free Longwave Radiation
+rluscs|6hr|mean|area: time: mean|Surface Upwelling Clear-Sky Longwave Radiation
+rluscsaf|6hr|mean|area: time: mean|Surface Upwelling Clear-Sky, Aerosol-Free Longwave Radiation
+rlut|6hr|mean|area: time: mean|TOA Outgoing Longwave Radiation
+rlutaf|6hr|mean|area: time: mean|TOA Outgoing Aerosol-Free Longwave Radiation
+rlutcs|6hr|mean|area: time: mean|TOA Outgoing Clear-Sky Longwave Radiation
+rlutcsaf|6hr|mean|area: time: mean|TOA Outgoing Clear-Sky, Aerosol-Free Longwave Radiation
+rsds|6hr|mean|area: time: mean|Surface Downwelling Shortwave Radiation
+rsdsaf|6hr|mean|area: time: mean|Surface Downwelling Aerosol-Free Shortwave Radiation
+rsdscs|6hr|mean|area: time: mean|Surface Downwelling Clear-Sky Shortwave Radiation
+rsdscsaf|6hr|mean|area: time: mean|Surface Downwelling Clear-Sky, Aerosol-Free Shortwave Radiation
+rsdsdir|6hr|mean|area: time: mean|Surface Direct Downwelling Shortwave Radiation
+rsdt|6hr|mean|area: time: mean|TOA Incident Shortwave Radiation
+rsus|6hr|mean|area: time: mean|Surface Upwelling Shortwave Radiation
+rsusaf|6hr|mean|area: time: mean|Surface Upwelling Aerosol-Free Shortwave Radiation
+rsuscs|6hr|mean|area: time: mean|Surface Upwelling Clear-Sky Shortwave Radiation
+rsuscsaf|6hr|mean|area: time: mean|Surface Upwelling Clear-Sky, Aerosol-Free Shortwave Radiation
+rsut|6hr|mean|area: time: mean|TOA Outgoing Shortwave Radiation
+rsutaf|6hr|mean|area: time: mean|TOA Outgoing Aerosol-Free Shortwave Radiation
+rsutcs|6hr|mean|area: time: mean|TOA Outgoing Clear-Sky Shortwave Radiation
+rsutcsaf|6hr|mean|area: time: mean|TOA Outgoing Clear-Sky, Aerosol-Free Shortwave Radiation
+scat550aer|3hr|point|area: mean time: point|Aerosol Scattering Coefficient
+sconcbc|6hr|point|area: mean time: point|Surface Concentration of Black Carbon
+sconcdust|6hr|point|area: mean time: point|Surface Concentration of Dust
+sconcnh4|6hr|point|area: mean time: point|Surface Concentration of Ammonium
+sconcno3|6hr|point|area: mean time: point|Surface Concentration of Nitrate
+sconcoa|6hr|point|area: mean time: point|Surface Concentration of Organic Matter Aerosol
+sconcso4|6hr|point|area: mean time: point|Surface Concentration of Sulfate
+sconcsoa|6hr|point|area: mean time: point|Surface Concentration of Secondary Organic Aerosol
+sconcss|6hr|point|area: mean time: point|Surface Concentration of Sea-Salt Aerosol
+sedbc|6hr|mean|area: time: mean|Sedimentation Rate of Black Carbon
+seddust|6hr|mean|area: time: mean|Sedimentation Rate of Dust
+sednh4|6hr|mean|area: time: mean|Sedimentation Rate of Ammonium
+sedno3|6hr|mean|area: time: mean|Sedimentation Rate of Nitrate
+sedoa|6hr|mean|area: time: mean|Sedimentation Rate of Organic Matter
+sedso4|6hr|mean|area: time: mean|Sedimentation Rate of Sulfate
+sedss|6hr|mean|area: time: mean|Sedimentation Rate of Sea-Salt
+sfcWind|6hr|point|area: mean time: point|Near-Surface Wind Speed
+snc|6hr|point|area: mean time: point|Snow Area Percentage
+snd|6hr|point|area: mean where land time: point|Snow Depth
+snm|6hr|mean|area: mean where land time: mean|Surface Snow Melt
+snw|6hr|point|area: mean where land time: point|Surface Snow Amount
+ssa1000aer|3hr|point|area: mean time: point|Aerosol Single Scattering Albedo at 1000 nm
+ssa350aer|3hr|point|area: mean time: point|Aerosol Single Scattering Albedo at 350 nm
+ssa440aer|3hr|point|area: mean time: point|Aerosol Single Scattering Albedo at 440 nm
+ssa550aer|6hr|point|area: mean time: point|Aerosol Single Scattering Albedo at 550 nm
+ssa870aer|3hr|point|area: mean time: point|Aerosol Single Scattering Albedo at 870 nm
+ta10|3hr|point|area: mean time: point|Air Temperature at 10hPa
+ta10|6hr|point|area: mean time: point|Air Temperature at 10hPa
+ta100|3hr|point|area: mean time: point|Air Temperature at 100hPa
+ta100|6hr|point|area: mean time: point|Air Temperature at 100hPa
+ta1000|3hr|point|area: mean time: point|Air Temperature at 1000hPa
+ta1000|6hr|point|area: mean time: point|Air Temperature at 1000hPa
+ta150|3hr|point|area: mean time: point|Air Temperature at 150hPa
+ta150|6hr|point|area: mean time: point|Air Temperature at 150hPa
+ta20|3hr|point|area: mean time: point|Air Temperature at 20hPa
+ta20|6hr|point|area: mean time: point|Air Temperature at 20hPa
+ta200|3hr|point|area: mean time: point|Air Temperature at 200hPa
+ta200|6hr|point|area: mean time: point|Air Temperature at 200hPa
+ta250|3hr|point|area: mean time: point|Air Temperature at 250hPa
+ta250|6hr|point|area: mean time: point|Air Temperature at 250hPa
+ta30|3hr|point|area: mean time: point|Air Temperature at 30hPa
+ta30|6hr|point|area: mean time: point|Air Temperature at 30hPa
+ta300|3hr|point|area: mean time: point|Air Temperature at 300hPa
+ta300|6hr|point|area: mean time: point|Air Temperature at 300hPa
+ta400|3hr|point|area: mean time: point|Air Temperature at 400hPa
+ta400|6hr|point|area: mean time: point|Air Temperature at 400hPa
+ta50|3hr|point|area: mean time: point|Air Temperature at 50hPa
+ta50|6hr|point|area: mean time: point|Air Temperature at 50hPa
+ta500|3hr|point|area: mean time: point|Air Temperature at 500hPa
+ta500|6hr|point|area: mean time: point|Air Temperature at 500hPa
+ta50m|6hr|point|area: mean time: point|Air Temperature at 50m
+ta600|3hr|point|area: mean time: point|Air Temperature at 600hPa
+ta600|6hr|point|area: mean time: point|Air Temperature at 600hPa
+ta70|3hr|point|area: mean time: point|Air Temperature at 70hPa
+ta70|6hr|point|area: mean time: point|Air Temperature at 70hPa
+ta700|3hr|point|area: mean time: point|Air Temperature at 700hPa
+ta700|6hr|point|area: mean time: point|Air Temperature at 700hPa
+ta750|3hr|point|area: mean time: point|Air Temperature at 750hPa
+ta750|6hr|point|area: mean time: point|Air Temperature at 750hPa
+ta850|3hr|point|area: mean time: point|Air Temperature at 850hPa
+ta850|6hr|point|area: mean time: point|Air Temperature at 850hPa
+ta925|3hr|point|area: mean time: point|Air Temperature at 925hPa
+ta925|6hr|point|area: mean time: point|Air Temperature at 925hPa
+tas|6hr|point|area: mean time: point|Near-Surface Air Temperature
+tauu|6hr|mean|area: time: mean|Surface Downward Eastward Wind Stress
+tauv|6hr|mean|area: time: mean|Surface Downward Northward Wind Stress
+tos|6hr|point|area: mean where sea time: point|Sea Surface Temperature
+ts|3hr|point|area: mean time: point|Surface Temperature
+ts|6hr|point|area: mean time: point|Surface Temperature
+tsl|6hr|point|area: mean where land time: point|Temperature of Soil
+ua10|3hr|point|area: mean time: point|Eastward Wind at 10hPa
+ua10|6hr|point|area: mean time: point|Eastward Wind at 10hPa
+ua100|3hr|point|area: mean time: point|Eastward Wind at 100hPa
+ua100|6hr|point|area: mean time: point|Eastward Wind at 100hPa
+ua1000|3hr|point|area: mean time: point|Eastward Wind at 1000hPa
+ua1000|6hr|point|area: mean time: point|Eastward Wind at 1000hPa
+ua100m|6hr|point|area: mean time: point|Eastward Wind at 100m
+ua150|3hr|point|area: mean time: point|Eastward Wind at 150hPa
+ua150|6hr|point|area: mean time: point|Eastward Wind at 150hPa
+ua150m|6hr|point|area: mean time: point|Eastward Wind at 150m
+ua20|3hr|point|area: mean time: point|Eastward Wind at 20hPa
+ua20|6hr|point|area: mean time: point|Eastward Wind at 20hPa
+ua200|3hr|point|area: mean time: point|Eastward Wind at 200hPa
+ua200|6hr|point|area: mean time: point|Eastward Wind at 200hPa
+ua200m|6hr|point|area: mean time: point|Eastward Wind at 200m
+ua250|3hr|point|area: mean time: point|Eastward Wind at 250hPa
+ua250|6hr|point|area: mean time: point|Eastward Wind at 250hPa
+ua250m|6hr|point|area: mean time: point|Eastward Wind at 250m
+ua30|3hr|point|area: mean time: point|Eastward Wind at 30hPa
+ua30|6hr|point|area: mean time: point|Eastward Wind at 30hPa
+ua300|3hr|point|area: mean time: point|Eastward Wind at 300hPa
+ua300|6hr|point|area: mean time: point|Eastward Wind at 300hPa
+ua300m|6hr|point|area: mean time: point|Eastward Wind at 300m
+ua400|3hr|point|area: mean time: point|Eastward Wind at 400hPa
+ua400|6hr|point|area: mean time: point|Eastward Wind at 400hPa
+ua50|3hr|point|area: mean time: point|Eastward Wind at 50hPa
+ua50|6hr|point|area: mean time: point|Eastward Wind at 50hPa
+ua500|3hr|point|area: mean time: point|Eastward Wind at 500hPa
+ua500|6hr|point|area: mean time: point|Eastward Wind at 500hPa
+ua50m|6hr|point|area: mean time: point|Eastward Wind at 50m
+ua600|3hr|point|area: mean time: point|Eastward Wind at 600hPa
+ua600|6hr|point|area: mean time: point|Eastward Wind at 600hPa
+ua70|3hr|point|area: mean time: point|Eastward Wind at 70hPa
+ua70|6hr|point|area: mean time: point|Eastward Wind at 70hPa
+ua700|3hr|point|area: mean time: point|Eastward Wind at 700hPa
+ua700|6hr|point|area: mean time: point|Eastward Wind at 700hPa
+ua750|3hr|point|area: mean time: point|Eastward Wind at 750hPa
+ua750|6hr|point|area: mean time: point|Eastward Wind at 750hPa
+ua850|3hr|point|area: mean time: point|Eastward Wind at 850hPa
+ua850|6hr|point|area: mean time: point|Eastward Wind at 850hPa
+ua925|3hr|point|area: mean time: point|Eastward Wind at 925hPa
+ua925|6hr|point|area: mean time: point|Eastward Wind at 925hPa
+uas|6hr|point|area: mean time: point|Eastward Near-Surface Wind
+va10|3hr|point|area: mean time: point|Northward Wind at 10hPa
+va10|6hr|point|area: mean time: point|Northward Wind at 10hPa
+va100|3hr|point|area: mean time: point|Northward Wind at 100hPa
+va100|6hr|point|area: mean time: point|Northward Wind at 100hPa
+va1000|3hr|point|area: mean time: point|Northward Wind at 1000hPa
+va1000|6hr|point|area: mean time: point|Northward Wind at 1000hPa
+va100m|6hr|point|area: mean time: point|Northward Wind at 100m
+va150|3hr|point|area: mean time: point|Northward Wind at 150hPa
+va150|6hr|point|area: mean time: point|Northward Wind at 150hPa
+va150m|6hr|point|area: mean time: point|Northward Wind at 150m
+va20|3hr|point|area: mean time: point|Northward Wind at 20hPa
+va20|6hr|point|area: mean time: point|Northward Wind at 20hPa
+va200|3hr|point|area: mean time: point|Northward Wind at 200hPa
+va200|6hr|point|area: mean time: point|Northward Wind at 200hPa
+va200m|6hr|point|area: mean time: point|Northward Wind at 200m
+va250|3hr|point|area: mean time: point|Northward Wind at 250hPa
+va250|6hr|point|area: mean time: point|Northward Wind at 250hPa
+va250m|6hr|point|area: mean time: point|Northward Wind at 250m
+va30|3hr|point|area: mean time: point|Northward Wind at 30hPa
+va30|6hr|point|area: mean time: point|Northward Wind at 30hPa
+va300|3hr|point|area: mean time: point|Northward Wind at 300hPa
+va300|6hr|point|area: mean time: point|Northward Wind at 300hPa
+va300m|6hr|point|area: mean time: point|Northward Wind at 300m
+va400|3hr|point|area: mean time: point|Northward Wind at 400hPa
+va400|6hr|point|area: mean time: point|Northward Wind at 400hPa
+va50|3hr|point|area: mean time: point|Northward Wind at 50hPa
+va50|6hr|point|area: mean time: point|Northward Wind at 50hPa
+va500|3hr|point|area: mean time: point|Northward Wind at 500hPa
+va500|6hr|point|area: mean time: point|Northward Wind at 500hPa
+va50m|6hr|point|area: mean time: point|Northward Wind at 50m
+va600|3hr|point|area: mean time: point|Northward Wind at 600hPa
+va600|6hr|point|area: mean time: point|Northward Wind at 600hPa
+va70|3hr|point|area: mean time: point|Northward Wind at 70hPa
+va70|6hr|point|area: mean time: point|Northward Wind at 70hPa
+va700|3hr|point|area: mean time: point|Northward Wind at 700hPa
+va700|6hr|point|area: mean time: point|Northward Wind at 700hPa
+va750|3hr|point|area: mean time: point|Northward Wind at 750hPa
+va750|6hr|point|area: mean time: point|Northward Wind at 750hPa
+va850|3hr|point|area: mean time: point|Northward Wind at 850hPa
+va850|6hr|point|area: mean time: point|Northward Wind at 850hPa
+va925|3hr|point|area: mean time: point|Northward Wind at 925hPa
+va925|6hr|point|area: mean time: point|Northward Wind at 925hPa
+vas|6hr|point|area: mean time: point|Northward Near-Surface Wind
+wa10|3hr|point|area: mean time: point|Upward Air Velocity at 10hPa
+wa10|6hr|point|area: mean time: point|Upward Air Velocity at 10hPa
+wa100|3hr|point|area: mean time: point|Upward Air Velocity at 100hPa
+wa100|6hr|point|area: mean time: point|Upward Air Velocity at 100hPa
+wa1000|3hr|point|area: mean time: point|Upward Air Velocity at 1000hPa
+wa1000|6hr|point|area: mean time: point|Upward Air Velocity at 1000hPa
+wa150|3hr|point|area: mean time: point|Upward Air Velocity at 150hPa
+wa150|6hr|point|area: mean time: point|Upward Air Velocity at 150hPa
+wa20|3hr|point|area: mean time: point|Upward Air Velocity at 20hPa
+wa20|6hr|point|area: mean time: point|Upward Air Velocity at 20hPa
+wa200|3hr|point|area: mean time: point|Upward Air Velocity at 200hPa
+wa200|6hr|point|area: mean time: point|Upward Air Velocity at 200hPa
+wa250|3hr|point|area: mean time: point|Upward Air Velocity at 250hPa
+wa250|6hr|point|area: mean time: point|Upward Air Velocity at 250hPa
+wa30|3hr|point|area: mean time: point|Upward Air Velocity at 30hPa
+wa30|6hr|point|area: mean time: point|Upward Air Velocity at 30hPa
+wa300|3hr|point|area: mean time: point|Upward Air Velocity at 300hPa
+wa300|6hr|point|area: mean time: point|Upward Air Velocity at 300hPa
+wa400|3hr|point|area: mean time: point|Upward Air Velocity at 400hPa
+wa400|6hr|point|area: mean time: point|Upward Air Velocity at 400hPa
+wa50|3hr|point|area: mean time: point|Upward Air Velocity at 50hPa
+wa50|6hr|point|area: mean time: point|Upward Air Velocity at 50hPa
+wa500|3hr|point|area: mean time: point|Upward Air Velocity at 500hPa
+wa500|6hr|point|area: mean time: point|Upward Air Velocity at 500hPa
+wa600|3hr|point|area: mean time: point|Upward Air Velocity at 600hPa
+wa600|6hr|point|area: mean time: point|Upward Air Velocity at 600hPa
+wa70|3hr|point|area: mean time: point|Upward Air Velocity at 70hPa
+wa70|6hr|point|area: mean time: point|Upward Air Velocity at 70hPa
+wa700|3hr|point|area: mean time: point|Upward Air Velocity at 700hPa
+wa700|6hr|point|area: mean time: point|Upward Air Velocity at 700hPa
+wa750|3hr|point|area: mean time: point|Upward Air Velocity at 750hPa
+wa750|6hr|point|area: mean time: point|Upward Air Velocity at 750hPa
+wa850|3hr|point|area: mean time: point|Upward Air Velocity at 850hPa
+wa850|6hr|point|area: mean time: point|Upward Air Velocity at 850hPa
+wa925|3hr|point|area: mean time: point|Upward Air Velocity at 925hPa
+wa925|6hr|point|area: mean time: point|Upward Air Velocity at 925hPa
+wetbc|6hr|mean|area: time: mean|Wet Deposition Rate of Black Carbon
+wetdust|6hr|mean|area: time: mean|Wet Deposition Rate of Dust
+wetnh4|6hr|mean|area: time: mean|Wet Deposition Rate of Ammonium
+wetno3|6hr|mean|area: time: mean|Wet Deposition Rate of Nitrate
+wetoa|6hr|mean|area: time: mean|Wet Deposition Rate of Organic Matter
+wetso4|6hr|mean|area: time: mean|Wet Deposition Rate of Sulfate
+wetss|6hr|mean|area: time: mean|Wet Deposition Rate of Sea-Salt
+zg10|3hr|point|area: mean time: point|Geopotential Height at 10hPa
+zg10|6hr|point|area: mean time: point|Geopotential Height at 10hPa
+zg100|3hr|point|area: mean time: point|Geopotential Height at 100hPa
+zg100|6hr|point|area: mean time: point|Geopotential Height at 100hPa
+zg1000|3hr|point|area: mean time: point|Geopotential Height at 1000hPa
+zg1000|6hr|point|area: mean time: point|Geopotential Height at 1000hPa
+zg150|3hr|point|area: mean time: point|Geopotential Height at 150hPa
+zg150|6hr|point|area: mean time: point|Geopotential Height at 150hPa
+zg20|3hr|point|area: mean time: point|Geopotential Height at 20hPa
+zg20|6hr|point|area: mean time: point|Geopotential Height at 20hPa
+zg200|3hr|point|area: mean time: point|Geopotential Height at 200hPa
+zg200|6hr|point|area: mean time: point|Geopotential Height at 200hPa
+zg250|3hr|point|area: mean time: point|Geopotential Height at 250hPa
+zg250|6hr|point|area: mean time: point|Geopotential Height at 250hPa
+zg30|3hr|point|area: mean time: point|Geopotential Height at 30hPa
+zg30|6hr|point|area: mean time: point|Geopotential Height at 30hPa
+zg300|3hr|point|area: mean time: point|Geopotential Height at 300hPa
+zg300|6hr|point|area: mean time: point|Geopotential Height at 300hPa
+zg400|3hr|point|area: mean time: point|Geopotential Height at 400hPa
+zg400|6hr|point|area: mean time: point|Geopotential Height at 400hPa
+zg50|3hr|point|area: mean time: point|Geopotential Height at 50hPa
+zg50|6hr|point|area: mean time: point|Geopotential Height at 50hPa
+zg500|3hr|point|area: mean time: point|Geopotential Height at 500hPa
+zg500|6hr|point|area: mean time: point|Geopotential Height at 500hPa
+zg600|3hr|point|area: mean time: point|Geopotential Height at 600hPa
+zg600|6hr|point|area: mean time: point|Geopotential Height at 600hPa
+zg70|3hr|point|area: mean time: point|Geopotential Height at 70hPa
+zg70|6hr|point|area: mean time: point|Geopotential Height at 70hPa
+zg700|3hr|point|area: mean time: point|Geopotential Height at 700hPa
+zg700|6hr|point|area: mean time: point|Geopotential Height at 700hPa
+zg750|3hr|point|area: mean time: point|Geopotential Height at 750hPa
+zg750|6hr|point|area: mean time: point|Geopotential Height at 750hPa
+zg850|3hr|point|area: mean time: point|Geopotential Height at 850hPa
+zg850|6hr|point|area: mean time: point|Geopotential Height at 850hPa
+zg925|3hr|point|area: mean time: point|Geopotential Height at 925hPa
+zg925|6hr|point|area: mean time: point|Geopotential Height at 925hPa
+zmla|3hr|point|area: mean time: point|Height of Boundary Layer
+zmla|6hr|point|area: mean time: point|Height of Boundary Layer
+zos|6hr|point|area: mean where sea time: point|Sea Surface Height Above Geoid
