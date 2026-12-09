@@ -15,8 +15,11 @@
 # Radiation accumulations and their bucket counters (bucket_J)
 +:h:0:ACSWDNB,ACSWUPB,ACLWDNB,ACLWUPB,ACSWDNBC,ACSWUPBC,ACLWDNBC,ACLWUPBC,ACSWDNT,ACSWUPT,ACLWUPT,ACSWUPTC,ACLWUPTC
 +:h:0:I_ACSWDNB,I_ACSWUPB,I_ACLWDNB,I_ACLWUPB,I_ACSWDNBC,I_ACSWUPBC,I_ACLWDNBC,I_ACLWUPBC,I_ACSWDNT,I_ACSWUPT,I_ACLWUPT,I_ACSWUPTC,I_ACLWUPTC
-# Direct shortwave at the surface (W m-2, instantaneous), for rsdsdir: ACSWDNBC is clear-sky, not direct
-+:h:0:SWDDIR
+# Direct shortwave at the surface (W m-2, instantaneous): SWDDIR for rsdsdir (ACSWDNBC is
+# clear-sky, not direct); SWDDNI, the direct normal irradiance, for sund (DNI >= 120 W m-2)
++:h:0:SWDDIR,SWDDNI
+# Roughness length: z0 (out2) and rough (lsm)
++:h:0:ZNT
 # Soil and runoff
 +:h:0:SMOIS,SH2O,TSLB,DZS,RUNSF,RUNSB
 # Grid, map factors and land use (fx: LANDUSEF, DZS read from the first wrfout file)
@@ -26,4 +29,4 @@
 # --- FPS-URB-RCC (urban varset; BEP+BEM, sf_urban_physics = 3) ----------------------
 +:h:0:TSK_RURAL,T2R_URB2D,T2G_URB2D,T2VEG_URB2D,TCAN_URB2D,QCAN_URB2D,UCAN_URB2D,TROOF_URB2D,TGROUND_URB2D
 # --- LUCAS (lsm, lut, irr, landuse, plev_wap, plev_vortmen; Noah-MP) -----------------
-+:h:0:LAI,FVEG,ALBEDO,EDIR,ECAN,ETRAN,CANLIQ,CANICE,TV,TGB,ZNT,LFMASS,STMASS,RTMASS,WOOD,NPP,IRSIVOL,IRMIVOL,IRFIVOL
++:h:0:LAI,FVEG,ALBEDO,EDIR,ECAN,ETRAN,CANLIQ,CANICE,TV,TGB,LFMASS,STMASS,RTMASS,WOOD,NPP,IRSIVOL,IRMIVOL,IRFIVOL
