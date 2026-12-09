@@ -1,4 +1,4 @@
-wrfvar = 'ACSWDNBC'
+wrfvar = 'SWDDIR'       ! RCM_sfc_rsdsdir: mean of the instantaneous direct shortwave at the two ends of the hour; needs +:h:0:SWDDIR in iofields
 vaid = 'rsdsdir'
 vunts = 'W m-2'
 lname = 'Surface Direct Downwelling Shortwave Radiation'
