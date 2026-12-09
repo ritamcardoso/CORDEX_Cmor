@@ -80,6 +80,7 @@ do vc_year = yeari, yearf
         bdtime(2, issh) = ish
 
         outvar_h(:,:,issh)=real(nint(1000.d0*wrfv2D(:,:), 8)/1000.d0)    ! 1 mm (was 1 cm: snow under 5 mm was 0)
+        where (landmask <= 0.) outvar_h(:,:,issh) = 0.     ! CORDEX-CMIP6: 'Reported as 0.0 where the land fraction is 0'
 
       enddo loop_h    ! end of the files of the chunk
 
