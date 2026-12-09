@@ -1120,7 +1120,7 @@ The script exits with status 1 if anything is missing or wrong.
 | `-s <varset,...>` | without `-v`: also these varsets |
 | `-o <dir>`, `-r <dir>` | as for `check_and_found_var.sh` |
 
-### `tools/aggregate.sh` — daily and monthly files
+### `tools/aggregate.sh` — daily and monthly files (and 3hr/6hr ones)
 
 Makes the **daily** files from the sub-daily ones (1hr, 3hr or 6hr) and the
 **monthly** files from the daily values, for every variable of the CORDEX-CMIP6
@@ -1134,7 +1134,7 @@ Makes the **daily** files from the sub-daily ones (1hr, 3hr or 6hr) and the
 ```
 
 or directly on a login node for a few variables:
-`tools/aggregate.sh [-f day|mon|both] [-j <n>] [-n] <first year> [<last year>] [<variable> ...]`
+`tools/aggregate.sh [-f day|mon|both|3hr|6hr|sub] [-j <n>] [-n] <first year> [<last year>] [<variable> ...]`
 (`-n`: dry run, shows the sources and files).
 
 * **How:** with NCO (`ncra`), which keeps the file exactly as the programs
@@ -1150,7 +1150,12 @@ or directly on a login node for a few variables:
     them from the sub-daily files instead.
   * **Monthly:** the mean of the daily values. A plain `time: minimum` /
     `maximum` in the `mon` table means the minimum / maximum of the days.
-    Incomplete months (e.g. the last days missing) are left out.
+    Incomplete months (e.g. the last days missing) are left out. The daily values
+    are read from the daily files when they exist; with `-f mon`, the years that have
+    no daily file yet (only sub-daily ones) get their daily files written first, and
+    kept, so the daily step is never lost. Existing daily files are read, not
+    rewritten, unless their 5-year file also holds such a year (then it is rebuilt
+    with the new years and the old one moved to `superseded/`).
 * **Time:** set to the archive specifications, whatever the time stamps of the
   input (instantaneous at 00:00, or interval data at hh:30). Daily values are at
   12:00, with `time_bnds` from 00:00 to 00:00. Monthly values are in the middle
@@ -1170,6 +1175,28 @@ or directly on a login node for a few variables:
   from `MODULES`, else `AGG_MODULES` in `env.site.sh` (default `nco`).
   Temporary files go to the node's `$TMPDIR`. A year of hourly EUR-12 data takes
   about 2 minutes per variable, with little memory.
+* **3-hourly and 6-hourly files (`-f 3hr`, `-f 6hr`, or `-f sub` for both):** for the
+  3hr and 6hr datasets of the CORDEX-CMIP6 CMOR tables (`tools/subdaily_table.txt`,
+  from WCRP-CORDEX/data-request-table `cmor-table/datasets.csv`; since 17 Nov 2026
+  every 1hr dataset is also a 6hr one), made from the finer files: 1hr, or for 6hr
+  the 3hr files when there are no 1hr ones (e.g. the pressure levels, written every 3 hours).
+  One output file for each finer file of the years asked for, with its name
+  (frequency and first/last time changed).
+  * `time: point` variables: the values at 00, 06, 12, 18 UTC (6hr) or every 3 hours
+    (3hr), as written: no averaging.
+  * `time: mean` variables: the mean of the 6 (or 3, or 2) finer values of each
+    window, windows from 00 UTC; time in the middle of the window and `time_bnds`
+    at its ends. Only whole windows (the start or end of a simulation inside a
+    window is left out). Missing values (1e20) stay missing.
+  * Variables without finer files (written at 6hr by their program, e.g. the soil
+    variables with `wp_step = 6`) are left alone. Metadata as for daily files
+    (`...found in table CORDEX-CMIP6_6hr.`).
+  ```bash
+  ./run.sh -a -f 6hr cordex 2015 2020     # 6hr files (-f sub: 3hr and 6hr)
+  ./run.sh -a -f 6hr cordex 2015 2020 tas pr ta850   # only these variables
+  ```
+  The frequency goes to the job in `AGGREGATE_FREQ` (sbatch wrappers such as
+  ecsbatch take the options after the script name as their own).
 * The daily and monthly files are not archived automatically: resubmit the
   archive jobs (`run_cp_generic.sh`) of the varsets afterwards. The archive
   job picks files by their **first** year, so include the first year of each

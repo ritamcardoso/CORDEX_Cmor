@@ -4,11 +4,14 @@
 #
 # tools/aggregate.sh — daily files from the sub-daily (1hr, 3hr, 6hr) files and
 # monthly files from the daily values, for the variables of the CORDEX-CMIP6
-# day and mon tables (tools/aggregation_table.txt).
+# day and mon tables (tools/aggregation_table.txt); with -f 3hr|6hr|sub, 3-hourly and
+# 6-hourly files from the finer ones, for the 3hr and 6hr datasets of the CORDEX-CMIP6
+# tables (tools/subdaily_table.txt).
 #
 # Usage: tools/aggregate.sh [options] <first year> [<last year>] [<variable> ...]
 #   tools/aggregate.sh 2015 2020              every variable that has files
 #   tools/aggregate.sh -f mon 2015 2020 tas   monthly tas only
+#   tools/aggregate.sh -f 6hr 2015 2020       6-hourly files from the 1hr (and 3hr) files
 #   EXPERIMENT=lucas tools/aggregate.sh 2015  another experiment
 # Run it as a job for many variables: ./submit.sh --time=12:00:00 run_aggregate.sh 2015 2020
 # (or ./run.sh -a fpsurb 2015 2020). See README.md §11.
@@ -23,14 +26,21 @@ Usage: $0 [options] <first year> [<last year>] [<variable> ...]
 Writes, next to the existing files of each grid (OUTPUT_DIR of the experiment):
   daily   files (5 years per file: years 1-5 and 6-0) from the 1hr/3hr/6hr files,
           or from the daily files already there (e.g. tasmax from wrfxtrm);
-  monthly files (10 years per file: years 1-0) from the daily values.
+  monthly files (10 years per file: years 1-0) from the daily values (from the daily
+          files when they exist; with -f mon, the years without daily files get theirs
+          written first, and kept).
 The files covering the years asked for are (re)built whole: a daily file of
 2011-2015 needs 2011-2015, a monthly file of 2011-2020 needs 2011-2020 (the
 years that have data). Daily or monthly files they replace are moved to
 <OUTPUT_DIR>/superseded/ (never deleted).
+With -f 3hr, 6hr or sub (both): 3-hourly / 6-hourly files, one for each finer file
+(1hr, or 3hr for 6hr) of the years asked for, for the datasets of tools/subdaily_table.txt:
+  time: point -> the values at the hours that are multiples of the step (00, 06, 12, 18);
+  time: mean  -> the mean of the finer values of each window (windows from 00 UTC).
+A variable without finer files (its program writes that frequency, or coarser) is left alone.
 
 Options:
-  -f day|mon|both  which frequencies to write (default: both)
+  -f day|mon|both|3hr|6hr|sub  which frequencies to write (default: both; sub = 3hr and 6hr)
   -j <n>           variables processed at the same time (default: 1)
   -w <dir>         folder for temporary files (default: \$TMPDIR, else /tmp; a local disk)
   -p <path>        ncrepack-cordex to repack the new files (default: tools/ncrepack-cordex
@@ -63,7 +73,7 @@ Y1="$1"; shift; Y2="$Y1"
 if [ $# -gt 0 ] && [[ "$1" =~ ^[0-9]{4}$ ]]; then Y2="$1"; shift; fi
 VARS_ASKED=("$@")
 [[ "$Y1" =~ ^[0-9]{4}$ && "$Y2" =~ ^[0-9]{4}$ && "$Y1" -le "$Y2" ]] || { echo "Give the years as 4 digits, first <= last." >&2; exit 1; }
-case "$FREQS" in day|mon|both) ;; *) usage ;; esac
+case "$FREQS" in day|mon|both|3hr|6hr|sub) ;; *) usage ;; esac
 [[ "$NJOB" =~ ^[1-9][0-9]*$ ]] || usage
 WANT_DAY=0; WANT_MON=0
 [ "$FREQS" != mon ] && WANT_DAY=1
@@ -111,6 +121,22 @@ while IFS='|' read -r v s dm dcm dln mm mcm mln; do
   [[ -z "$v" || "$v" == \#* ]] && continue
   T_SRC[$v]=$s; T_DM[$v]=$dm; T_DCM[$v]=$dcm; T_DLN[$v]=$dln; T_MM[$v]=$mm; T_MCM[$v]=$mcm; T_MLN[$v]=$mln
 done < "$TABLE"
+
+#
+#--- Sub-daily rules (tools/subdaily_table.txt) --------------------
+# S_M, S_CM, S_LN[<var>|<freq>]: point or mean, cell_methods, long_name; S_VARS: the variables.
+#
+STABLE="${SCRIPT_DIR}/subdaily_table.txt"
+declare -A S_M=() S_CM=() S_LN=() S_VARS=()
+if [ -f "$STABLE" ]; then
+  while IFS='|' read -r v fq m cm ln; do
+    [[ -z "$v" || "$v" == \#* ]] && continue
+    S_M["$v|$fq"]=$m; S_CM["$v|$fq"]=$cm; S_LN["$v|$fq"]=$ln; S_VARS[$v]=1
+  done < "$STABLE"
+fi
+SUB_FREQS=()
+case "$FREQS" in 3hr) SUB_FREQS=(3hr) ;; 6hr) SUB_FREQS=(6hr) ;; sub) SUB_FREQS=(3hr 6hr) ;; esac
+if [ ${#SUB_FREQS[@]} -gt 0 ] && [ ! -f "$STABLE" ]; then echo "No $STABLE." >&2; exit 1; fi
 
 #
 #--- Helpers -----------------------------------------------------
@@ -195,8 +221,25 @@ agg_var() {
     [ $do_day = 1 ] && dblocks+=("$(block 5 "$y" "$first" "$last")")
     [ $do_mon = 1 ] && mblocks+=("$(block 10 "$y" "$first" "$last")")
   done
-  mapfile -t dblocks < <(printf '%s\n' "${dblocks[@]+"${dblocks[@]}"}" | sed '/^$/d' | sort -u)
   mapfile -t mblocks < <(printf '%s\n' "${mblocks[@]+"${mblocks[@]}"}" | sed '/^$/d' | sort -u)
+  # monthly only (-f mon): the years of the monthly files that have no daily file yet (only
+  # sub-daily ones) get their daily files written too, first, and kept (not only the
+  # temporary daily values the monthly ones are made from). Existing daily files are read,
+  # not rewritten, unless their 5-year file also holds such a year (then it is rebuilt and
+  # the old one moved to superseded/, as with -f day).
+  if [ "$WANT_DAY" = 0 ] && [ $do_mon = 1 ] && [ "$dm" != "-" ] && [ "$FROM_SUB" = 0 ]; then
+    local nodaily=()
+    for blk in "${mblocks[@]+"${mblocks[@]}"}"; do
+      read -r a b <<< "$blk"
+      for ((y = a; y <= b; y++)); do
+        if [ -z "${day_src[$y]:-}" ] && [ -n "${sub_src[$y]:-}" ]; then
+          nodaily+=("$y"); dblocks+=("$(block 5 "$y" "$first" "$last")")
+        fi
+      done
+    done
+    [ ${#nodaily[@]} -gt 0 ] && echo "$v: no daily files for ${nodaily[*]} — writing them before the monthly ones"
+  fi
+  mapfile -t dblocks < <(printf '%s\n' "${dblocks[@]+"${dblocks[@]}"}" | sed '/^$/d' | sort -u)
   [ ${#dblocks[@]} -gt 0 ] || [ ${#mblocks[@]} -gt 0 ] || { echo "$v: no data for ${Y1}-${Y2} (files cover ${first}-${last}) — skipped"; return 0; }
   for blk in "${dblocks[@]+"${dblocks[@]}"}" "${mblocks[@]+"${mblocks[@]}"}"; do
     read -r a b <<< "$blk"
@@ -345,6 +388,101 @@ agg_one() {
 }
 
 #
+#--- One variable, one sub-daily frequency ----------------------------
+# sub_var <OUTPUT_DIR> <variable> <3hr|6hr>: for each finer file (1hr; for 6hr, 3hr if
+# there is no 1hr) of the years asked for, the file at that frequency. Runs in $wk.
+#
+sub_var() {
+  local dir=$1 v=$2 fq=$3 key="$2|$3" st fr files=() f m cm ln
+  m=${S_M[$key]:-}; cm=${S_CM[$key]:-}; ln=${S_LN[$key]:-}
+  [ -n "$m" ] || { echo "$v: no ${fq} dataset in ${STABLE} — skipped"; return 0; }
+  st=${fq%hr}
+  local src_fr=""
+  for fr in 1hr 3hr; do
+    [ "${fr%hr}" -ge "$st" ] && continue
+    mapfile -t files < <(find "$dir" -maxdepth 1 -name "${v}_*_${fr}_*.nc" | sort)
+    [ ${#files[@]} -gt 0 ] && { src_fr=$fr; break; }
+  done
+  [ -n "$src_fr" ] || { echo "$v ${fq}: no finer (1hr/3hr) files in ${dir} (written at ${fq} or coarser by its program?) — skipped"; return 0; }
+  local din=${src_fr%hr} nn a b n=0
+  nn=$(( st / din ))
+  for f in "${files[@]}"; do
+    read -r a b <<< "$(name_years "$(basename "$f")")" || continue
+    [ "$b" -lt "$Y1" ] || [ "$a" -gt "$Y2" ] && continue
+    n=$((n + 1))
+    echo "$v ${fq} (${m}, every ${nn} ${src_fr} steps) from $(basename "$f")"
+    [ "$DRY" = 1 ] && continue
+    sub_file "$dir" "$v" "$fq" "$f" "$m" "$cm" "$ln" "$din" "$nn" || return 1
+  done
+  [ "$n" -gt 0 ] || echo "$v ${fq}: no ${src_fr} file inside ${Y1}-${Y2} — skipped"
+  return 0
+}
+
+# sub_file <dir> <var> <freq> <finer file> <point|mean> <cell_methods> <long_name> <finer step h> <steps per window>
+sub_file() {
+  local dir=$1 v=$2 fq=$3 f=$4 m=$5 cm=$6 ln=$7 din=$8 nn=$9 st i0 nw h0 g out now hist old t1 t2 prefix lab
+  st=${fq%hr}
+  # first record that starts a window (point: the hour is a multiple of st; mean: the start of
+  # its interval, the time minus half a step), the number of whole windows, and the hour
+  # (since 00 UTC of the first day of the file) of the first window. Records must be evenly spaced.
+  read -r i0 nw h0 <<< "$(times "$f" | awk -v st="$st" -v din="$din" -v nn="$nn" -v m="$m" '
+    {t[NR-1]=$1} END{
+      off=(m=="mean") ? din/2.0 : 0
+      for (i=0; i<NR; i++) {h=t[i]*24-off; r=h-st*int(h/st+1e-6); if (r<1e-3 || st-r<1e-3) break}
+      if (i>=NR) {print -1, 0, 0; exit}
+      nw=int((NR-i)/nn)
+      for (k=0; k<nw*nn; k++) if ((t[i+k]-t[i])*24 - k*din > 1e-3 || (t[i+k]-t[i])*24 - k*din < -1e-3) {print -2, k, 0; exit}
+      printf "%d %d %d\n", i, nw, st*int((t[i]*24-off)/st+0.5)}')"
+  if [ "$i0" = -2 ]; then echo "ERROR $v: $(basename "$f") is not evenly spaced (${din} h) at record ${nw}" >&2; return 1; fi
+  if [ "$i0" -lt 0 ] || [ "$nw" -le 0 ]; then echo "  $(basename "$f"): no whole ${fq} window — skipped"; return 0; fi
+  g="$wk/s.nc"
+  if [ "$m" = point ]; then
+    step ncks -O -h -d time,"$i0",$(( i0 + (nw - 1) * nn )),"$nn" "$f" "$g" || return 1
+  else
+    step ncra -O -h --mro -d time,"$i0",$(( i0 + nw * nn - 1 )),"$nn","$nn" -y avg "$f" "$g" || return 1
+    # time at the middle of each window, bounds at its ends (days)
+    local s='*k=array(0.0,1.0,$time); time='"$h0"'/24.0+(k*'"$st"'.0+'"$st"'*0.5)/24.0;'
+    has_var time_bnds "$g" || { has_dim bnds "$g" || s+=' defdim("bnds",2);'; s+=' time_bnds[$time,$bnds]=0.0;'; }
+    s+=" time_bnds(:,0)=${h0}/24.0+k*${st}.0/24.0; time_bnds(:,1)=${h0}/24.0+(k+1.0)*${st}.0/24.0;"
+    step ncap2 -O -h -s "$s" "$g" "$g.t" || return 1; mv "$g.t" "$g"
+  fi
+  now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  old=$(hist_of "$g" | grep -v "found in table CORDEX-CMIP6_${fq}\.$" | sed '/^$/d')
+  hist="${now};rewrote data to be consistent with $(gatt activity_id "$g") for variable ${v} found in table CORDEX-CMIP6_${fq}."
+  [ -n "$old" ] && hist="${hist}"$'\n'"${old}"
+  local att=(-a "cell_methods,${v},o,c,${cm}" -a "long_name,${v},o,c,${ln}" -a cell_methods,time,d,,
+             -a frequency,global,o,c,"$fq" -a variable_id,global,o,c,"$v" -a creation_date,global,o,c,"$now"
+             -a tracking_id,global,o,c,"hdl:21.14103/$(new_uuid)" -a history,global,o,c,"$hist"
+             -a NCO,global,d,, -a history_of_appended_files,global,d,, -a nco_openmp_thread_number,global,d,,)
+  [ "$m" = mean ] && att+=(-a bounds,time,o,c,time_bnds -a cell_methods,time_bnds,d,,)
+  step ncatted -O -h "${att[@]}" "$g" || return 1
+  step ncks -O -h -7 -L 1 "$g" "$g.k" || return 1; mv "$g.k" "$g"
+  step ncatted -O -h -a NCO,global,d,, "$g" || return 1
+  # name: the finer file's, with the frequency and the first and last time (as long as its stamps)
+  prefix=$(basename "$f" | sed -E 's/_(1hr|3hr)_[0-9]+-[0-9]+\.nc$//')
+  lab=$(basename "$f" | sed -E 's/^.*_([0-9]+)-[0-9]+\.nc$/\1/')
+  read -r t1 t2 <<< "$(times "$g" | awk -v L="${#lab}" "$AWK_CIVIL"' NR==1{a=$1} {b=$1}
+    function st(x,  d,mi,c){d=int(x+1e-6); mi=int((x-d)*1440+0.5); if (mi>=1440){d++; mi-=1440}
+      split(cfd(d),c," "); return substr(sprintf("%s%s%s%02d%02d",c[1],c[2],c[3],int(mi/60),mi%60),1,L)}
+    END{print st(a), st(b)}')"
+  out="${dir}/${prefix}_${fq}_${t1}-${t2}.nc"
+  mv "$g" "$wk/$(basename "$out")"; g="$wk/$(basename "$out")"
+  if [ -n "$NCREPACK" ]; then
+    "$NCREPACK" -o "$g" > "$wk/repack.log" 2>&1 || { cat "$wk/repack.log" >&2; return 1; }
+  fi
+  if [ -e "$out" ]; then mkdir -p "${dir}/superseded"; mv "$out" "${dir}/superseded/" && echo "  moved $(basename "$out") to superseded/"; fi
+  mv "$g" "$out" && echo "  wrote $(basename "$out")"
+}
+
+sub_one() {  # sub_one <dir> <var>: every sub-daily frequency asked for, in its own temporary folder
+  local wk rc=0 fq
+  wk=$(mktemp -d "${WORK_BASE%/}/aggregate_${2}.XXXXXX") || return 1
+  for fq in "${SUB_FREQS[@]}"; do sub_var "$1" "$2" "$fq" || rc=1; done
+  rm -rf "$wk"
+  return $rc
+}
+
+#
 #--- Every grid, every variable -------------------------------------
 # Several variables at once with -j (each in its own process; log in the output).
 #
@@ -354,6 +492,11 @@ for grid in "${GRIDS[@]}"; do
   [ -d "$dir" ] || { echo "Grid ${grid}: ${dir} does not exist — skipped." >&2; continue; }
   if [ ${#VARS_ASKED[@]} -gt 0 ]; then
     vars=("${VARS_ASKED[@]}")
+  elif [ ${#SUB_FREQS[@]} -gt 0 ]; then
+    # every variable of the sub-daily table with 1hr or 3hr files
+    mapfile -t vars < <(
+      find "$dir" -maxdepth 1 -name '*.nc' -printf '%f\n' | sed -nE 's/^([A-Za-z0-9]+)_.*_(1hr|3hr)_[0-9].*/\1/p' | sort -u \
+        | while read -r v; do [ -n "${S_VARS[$v]:-}" ] && echo "$v"; done)
   else
     # every table variable with daily or sub-daily files (of its source variable)
     mapfile -t vars < <(
@@ -361,17 +504,23 @@ for grid in "${GRIDS[@]}"; do
       for v in "${!T_SRC[@]}"; do grep -qx "${T_SRC[$v]}" "${WORK_BASE%/}/.agg_have.$$" && echo "$v"; done | sort
       rm -f "${WORK_BASE%/}/.agg_have.$$")
   fi
-  for v in "${vars[@]}"; do
-    [ -n "${T_SRC[$v]:-}" ] || { echo "$v: not in ${TABLE} — skipped" >&2; nfail=$((nfail + 1)); }
-  done
+  if [ ${#SUB_FREQS[@]} -gt 0 ]; then
+    AGG_FN=sub_one
+    for v in "${vars[@]}"; do [ -n "${S_VARS[$v]:-}" ] || echo "$v: not in ${STABLE} — skipped" >&2; done
+  else
+    AGG_FN=agg_one
+    for v in "${vars[@]}"; do
+      [ -n "${T_SRC[$v]:-}" ] || { echo "$v: not in ${TABLE} — skipped" >&2; nfail=$((nfail + 1)); }
+    done
+  fi
   echo "Grid ${grid}: ${dir}, years ${Y1}-${Y2}, ${FREQS}, ${#vars[@]} variables${NCREPACK:+, repacked}"
   running=0
   for v in "${vars[@]}"; do
-    [ -n "${T_SRC[$v]:-}" ] || continue
+    if [ "$AGG_FN" = sub_one ]; then [ -n "${S_VARS[$v]:-}" ] || continue; else [ -n "${T_SRC[$v]:-}" ] || continue; fi
     if [ "$NJOB" -le 1 ]; then
-      agg_one "$dir" "$v" || { echo "FAILED $v" >&2; nfail=$((nfail + 1)); }
+      "$AGG_FN" "$dir" "$v" || { echo "FAILED $v" >&2; nfail=$((nfail + 1)); }
     else
-      ( agg_one "$dir" "$v" > "${WORK_BASE%/}/aggregate_${grid}_${v}.log" 2>&1 \
+      ( "$AGG_FN" "$dir" "$v" > "${WORK_BASE%/}/aggregate_${grid}_${v}.log" 2>&1 \
           && echo "OK     $v" || { echo "FAILED $v (log: ${WORK_BASE%/}/aggregate_${grid}_${v}.log)"; exit 1; } ) &
       running=$((running + 1))
       if [ "$running" -ge "$NJOB" ]; then wait -n || nfail=$((nfail + 1)); running=$((running - 1)); fi

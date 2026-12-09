@@ -4,6 +4,9 @@
 # Usage: ./submit.sh [--ntasks=<n>] [--time=hh:mm:ss] run_aggregate.sh [aggregate options] <first year> [<last year>] [<variable> ...]
 #        ./run.sh -a <experiment> <first year> [<last year>] [<variable> ...]
 # With --ntasks=<n>, n variables are processed at the same time.
+# AGGREGATE_FREQ (run.sh -a -f <freq>): the frequencies, aggregate.sh -f day|mon|both|3hr|6hr|sub
+# (in the environment, not as an option: sbatch wrappers such as ecsbatch take the options
+# after the script name as their own).
 # See README.md §11.
 #----------------------------------------------------------------
 
@@ -26,4 +29,4 @@ ncks --version 2>&1 | head -1
 #--- Run ---------------------------------------------------------
 # Temporary files on the node's local disk ($TMPDIR), one variable per task.
 #
-exec "${ROOT_DIR}/tools/aggregate.sh" -j "${SLURM_NTASKS:-1}" -w "${TMPDIR:-/tmp}" "$@"
+exec "${ROOT_DIR}/tools/aggregate.sh" -j "${SLURM_NTASKS:-1}" -w "${TMPDIR:-/tmp}" ${AGGREGATE_FREQ:+-f "$AGGREGATE_FREQ"} "$@"
