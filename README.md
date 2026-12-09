@@ -46,13 +46,16 @@ cd $ROOT_DIR                         # the repo (or a symlink to run.sh)
 ./run.sh fpsurb 2015 2020 soil fx    # only these varsets, each on its own
 ./run.sh -n fpsurb 2015 2020         # dry run: check and show, submit nothing
 ./run.sh -a fpsurb 2015 2020         # afterwards: daily and monthly files (§11)
+./run.sh -V varsets_chain_oldwrfout.sh cordex 2015 2020   # another varsets file (old wrfout, §11)
 ```
 
 `run.sh <experiment> <first year> [<last year>] [<varset> ...]` works out
 the dates and `year_lim`, checks the setup and calls `submit.sh` for you.
 It checks `env.site.sh`, the experiment folder and its ini files, and the
-varset names, and warns if there are no `wrfout` files for the first year.
-It lists every problem and submits nothing until they are fixed.
+varset names, and warns if there are no `wrfout` files for the first year,
+or if the first wrfout lacks fields the varsets read (`tools/check_wrfout.py`, §11:
+wrfout written before an iofields change). It lists every problem and submits
+nothing until they are fixed.
 
 * **Without varsets** it submits `run_analysis.sh`: every stream in
   `ORDER`, chained year by year (as in *Standard submission* below).
@@ -639,7 +642,9 @@ The iofields lines that put in wrfout every field the programs of the CORDEX, FP
 - The daily extremes (`wxtrm`) come from the wrfxtrm file, stream 3 with `output_diagnostics = 1`; the file lists them on `h:3` too.
 - Read only from geo_em, so not in the file: `HGT_M`, `CLAT`/`CLONG`, `XLAT_M`/`XLONG_M`, `FRC_URB2D`, `SCT_DOM` and the projection attributes.
 
-When a program starts reading a new wrfout field, add it to the file.
+When a program starts reading a new wrfout field, add it to the file. wrfout written
+before a line was added lacks that field: `tools/check_wrfout.py` (§11) writes a varsets
+file for it, with the older programs where there are (`tools/wrfout_fallback.txt`).
 
 ### Fortran program naming
 
@@ -1207,6 +1212,41 @@ or directly on a login node for a few variables:
   archive jobs (`run_cp_generic.sh`) of the varsets afterwards. The archive
   job picks files by their **first** year, so include the first year of each
   5- or 10-year file (e.g. 2011 for `..._day_20110101-20151231.nc`).
+
+### `tools/check_wrfout.py` — wrfout without some fields (written before an iofields change)
+
+The programs stop when a field they read is not in wrfout. wrfout written before a field was
+added to `config/iofields_cordex_fpsurb_lucas.txt` (`SWDDIR`, `SWDDIF`, `SWDDNI`, `ZNT` in
+Dec 2026) needs another varsets file. `tools/check_wrfout.py` checks the first wrfout (and
+wrfxtrm) file of each grid against the fields every program of the varsets reads (the
+header's `wrfvar`, `I_<wrfvar>`, the fields the program opens and needs; not the optional
+ones, not `fx`) and, if some are missing, writes `config/<varsets file>_oldwrfout.sh`:
+
+* a variable with a line in `tools/wrfout_fallback.txt` is moved to a group of that folder,
+  `deprecated/old_wrfout/RCM_sfc_VAR:<var>`: `run_out_generic.sh` builds the program of
+  `f90_src/deprecated/old_wrfout/` (and its `f90_src_varcalendar` copy) and reads the header
+  of `header/deprecated/old_wrfout/` where they exist, else the usual ones;
+  * `sund` without `SWDDNI`: the header with `SWDOWN` (global shortwave ≥ 120 W m-2, more
+    sunshine than the WMO direct normal ≥ 120 W m-2), the same program;
+  * `z0` without `ZNT`: z0 = 10 exp(-0.4 U10/UST) (the program before `ZNT`, rounded to
+    1e-6 m, missing where U10 or UST is 0);
+* any other variable that needs a missing field is left out (`rsdsdir` without `SWDDIR`,
+  `rsdsdiff` without `SWDDIF`, `rough` without `ZNT`, the urban variables without the
+  urban fields…). A varset left empty is taken out of `ORDER` and of its stream (`NEXT`
+  and `ADVANCE_YEAR` pass to the link before it).
+
+The new file is the varsets file it starts from with these changes appended (gitignored;
+regenerate it after a change in that file). `run.sh` runs the check on the first wrfout of
+the years asked for and warns when fields are missing.
+
+```bash
+tools/check_wrfout.py -e cordex                 # from varsets_chain.sh: varsets_chain_oldwrfout.sh
+tools/check_wrfout.py -e cordex -s              # from varsets_single.sh
+tools/check_wrfout.py -w /path/wrfout_d01_2015-01-01_00_00_00 -n   # one file, report only
+./run.sh -V varsets_chain_oldwrfout.sh cordex 2015 2020
+./run.sh -V varsets_single_oldwrfout.sh cordex 2015 2020 out2 rad
+```
+Needs `python3` and `ncdump`. Without a wrfxtrm file the `wxtrm` programs are not checked.
 
 ### `tools/ncrepack-cordex` — repack existing files
 

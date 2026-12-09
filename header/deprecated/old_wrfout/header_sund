@@ -1,0 +1,9 @@
+wrfvar = 'SWDOWN'       ! no SWDDNI in wrfout: the global shortwave >= 120 W m-2 (more sunshine than the WMO direct normal >= 120 W m-2)
+vaid = 'sund'
+vunts = 's'
+lname = 'Daily Duration of Sunshine'
+stname = 'duration_of_sunshine'
+cmethods = 'time: sum'
+outstep = 1           ! hours (output step); CORDEX-CMIP6 day, kept hourly (from the hourly sunshine duration)
+factor = 0.           ! costant to multipy variable with ( used only if /= 0)
+!

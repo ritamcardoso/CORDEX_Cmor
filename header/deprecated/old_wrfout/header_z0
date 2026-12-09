@@ -1,0 +1,9 @@
+wrfvar = 'UST'        ! deprecated/old_wrfout/RCM_sfc_z0 (no ZNT in wrfout): z0 = 10 exp(-0.4 U10/UST), from U10, V10, UST
+vaid = 'z0'
+vunts = 'm'
+lname = 'Surface Roughness Length'
+stname = 'surface_roughness_length'
+cmethods = 'area: time: mean'
+outstep = 1           ! hours (output step); CORDEX-CMIP6 day, kept hourly
+factor = 0.           ! costant to multipy variable with ( used only if /= 0)
+!
