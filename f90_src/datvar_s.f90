@@ -156,8 +156,6 @@ real(8), dimension(:,:), allocatable :: acc_d, acc_d_i
 real(8) :: bucket_pr    ! mm (RAINC, RAINNC); default 1000
 real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...); default 1e9
 real, dimension(:,:), allocatable :: u_s, v_s, wind10, ust, t2, q2, uas, vas, ro, psf
-real, dimension(:,:), allocatable :: znt     ! RCM_sfc_z0: WRF roughness length ZNT (m), where U10/u* gives no z0
-logical :: z0_znt = .false., z0_warned = .false.   ! RCM_sfc_z0: ZNT in wrfout; warning written
 real, dimension(:,:), allocatable :: t2_i, q2_i, psf_i, wind10_i
 real, dimension(:,:), allocatable :: rainc, rainnc, i_rainc, i_rainnc, rainsh
 real, dimension(:,:), allocatable :: outvar_u, outvar_v
