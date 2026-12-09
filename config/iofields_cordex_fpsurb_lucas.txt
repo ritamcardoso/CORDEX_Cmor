@@ -15,9 +15,10 @@
 # Radiation accumulations and their bucket counters (bucket_J)
 +:h:0:ACSWDNB,ACSWUPB,ACLWDNB,ACLWUPB,ACSWDNBC,ACSWUPBC,ACLWDNBC,ACLWUPBC,ACSWDNT,ACSWUPT,ACLWUPT,ACSWUPTC,ACLWUPTC
 +:h:0:I_ACSWDNB,I_ACSWUPB,I_ACLWDNB,I_ACLWUPB,I_ACSWDNBC,I_ACSWUPBC,I_ACLWDNBC,I_ACLWUPBC,I_ACSWDNT,I_ACSWUPT,I_ACLWUPT,I_ACSWUPTC,I_ACLWUPTC
-# Direct shortwave at the surface (W m-2, instantaneous): SWDDIR for rsdsdir (ACSWDNBC is
-# clear-sky, not direct); SWDDNI, the direct normal irradiance, for sund (DNI >= 120 W m-2)
-+:h:0:SWDDIR,SWDDNI
+# Direct and diffuse shortwave at the surface (W m-2, instantaneous): SWDDIR for rsdsdir
+# (ACSWDNBC is clear-sky, not direct), SWDDIF for rsdsdiff; SWDDNI, the direct normal
+# irradiance, for sund (DNI >= 120 W m-2)
++:h:0:SWDDIR,SWDDIF,SWDDNI
 # Roughness length: z0 (out2) and rough (lsm)
 +:h:0:ZNT
 # Soil and runoff
