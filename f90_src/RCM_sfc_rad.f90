@@ -42,8 +42,8 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(outvar(nlon,nlat))
-allocate(outvar_i(nlon,nlat))
+allocate(acc_d(nlon,nlat))
+allocate(acc_d_i(nlon,nlat))
 allocate(outvar_a(nlon,nlat))
 allocate(wrfv2D(nlon,nlat))
 allocate(i_wrfv2D(nlon,nlat))
@@ -139,7 +139,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          outvar_i=outvar
+          acc_d_i=acc_d
 
           cycle loop_h
         endif
@@ -150,9 +150,9 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        outvar_h(:,:,issh)=(outvar(:,:)-outvar_i(:,:))/3600.
+        outvar_h(:,:,issh)=real((acc_d(:,:)-acc_d_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
 !
-        outvar_i=outvar
+        acc_d_i=acc_d
 
       enddo loop_h    ! end hour
 !
@@ -177,7 +177,7 @@ subroutine calc_rad
 !
 do ix=1,nlon
   do iy=1,nlat
-    outvar(ix,iy)=wrfv2D(ix,iy)+i_wrfv2D(ix,iy)*1.000e9
+    acc_d(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*bucket_rad
   enddo
 enddo
 !

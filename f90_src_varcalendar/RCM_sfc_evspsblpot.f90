@@ -130,7 +130,7 @@ do vc_year = yeari, yearf
           status=nf90_get_var(ncid,varid,i_wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
           call ncerror(status,'reading '//trim(iwrfvar)//' from '//trim(infile))
 
-          Rn = Rn + rad_sign(ir) * (real(wrfv2D, 8) + real(i_wrfv2D, 8) * 1.d9)
+          Rn = Rn + rad_sign(ir) * (real(wrfv2D, 8) + real(i_wrfv2D, 8) * bucket_rad)
         enddo
 !
         status=nf90_close(ncid)

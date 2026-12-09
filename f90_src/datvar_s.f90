@@ -145,6 +145,15 @@ real, dimension(:,:), allocatable :: msftx, msfty     ! map scale factors (RCM_f
 real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D fields (RCM_sfc_interception, RCM_sfc_cVeg)
 real, dimension(:,:), allocatable :: vo_mu, vo_mv, vo_mt  ! map factors at U, V and mass points, with halo (RCM_plev_vortmen)
 real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i
+! accumulated total since the start (WRF accumulation + bucket count x bucket size) and the
+! previous hour's, in double precision (RCM_sfc_rad, RCM_sfc_pr, RCM_sfc_prc): in single
+! precision the total keeps ~7 digits, so the hourly difference loses resolution as it grows
+real(8), dimension(:,:), allocatable :: acc_d, acc_d_i
+! WRF bucket sizes, grid ini (as bucket_mm, bucket_J in the run's namelist.input &physics):
+! the accumulated field restarts after each bucket and I_<field> counts the buckets, so the
+! total is <field> + I_<field> * bucket (RCM_sfc_pr, prc, rad, evspsblpot)
+real(8) :: bucket_pr    ! mm (RAINC, RAINNC); default 1000
+real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...); default 1e9
 real, dimension(:,:), allocatable :: u_s, v_s, wind10, ust, t2, q2, uas, vas, ro, psf
 real, dimension(:,:), allocatable :: t2_i, q2_i, psf_i, wind10_i
 real, dimension(:,:), allocatable :: rainc, rainnc, i_rainc, i_rainnc, rainsh
@@ -246,7 +255,7 @@ namelist /cordex_config/ &
     wrfvar, vaid, height, pres, vunits, vunts, &
     lname, stname, cmethods, factor, &
     projection, pole_lat, pole_lon, truelat1, truelat2, stand_lon, cen_lat, &
-    false_easting, false_northing, area_type, wp_step, outstep, cape_ice
+    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad
 
 namelist /global_metadata/ &
     conventions, activity_id, contact, cordex_domain, domain_name, &

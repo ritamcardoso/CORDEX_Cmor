@@ -42,8 +42,8 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(outvar(nlon,nlat))
-allocate(outvar_i(nlon,nlat))
+allocate(acc_d(nlon,nlat))
+allocate(acc_d_i(nlon,nlat))
 allocate(rainc(nlon,nlat))
 allocate(rainnc(nlon,nlat))
 allocate(rainsh(nlon,nlat))
@@ -155,7 +155,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          outvar_i=outvar
+          acc_d_i=acc_d
 
           cycle loop_h
         endif
@@ -166,9 +166,9 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh)=(outvar(:,:)-outvar_i(:,:))/3600.
+        outvar_h(:,:,issh)=real((acc_d(:,:)-acc_d_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
 !
-        outvar_i=outvar
+        acc_d_i=acc_d
 
       enddo loop_h    ! end hour
 !
@@ -195,7 +195,8 @@ subroutine calc_pr
 !
 do ix=1,nlon
   do iy=1,nlat
-    outvar(ix,iy)=((rainc(ix,iy)+i_rainc(ix,iy)*1000.)+(rainnc(ix,iy)+i_rainnc(ix,iy)*1000.)+rainsh(ix,iy))
+    acc_d(ix,iy)=(real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*bucket_pr)+(real(rainnc(ix,iy),8)+real(i_rainnc(ix,iy),8)*bucket_pr) &
+                +real(rainsh(ix,iy),8)
   enddo
 enddo
 !
@@ -207,7 +208,7 @@ subroutine calc_prc
 !
 do ix=1,nlon
   do iy=1,nlat
-    outvar(ix,iy)=(rainc(ix,iy)+i_rainc(ix,iy)*1000.)
+    acc_d(ix,iy)=real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*bucket_pr
   enddo
 enddo
 !

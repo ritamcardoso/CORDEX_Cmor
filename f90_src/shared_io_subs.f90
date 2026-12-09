@@ -50,6 +50,8 @@ subroutine read_cordex_config(cfg_filename)
     wp_step = 6
     outstep = -1
     cape_ice = 0
+    bucket_pr  = 1000.d0      ! WRF default bucket sizes (bucket_mm, bucket_J)
+    bucket_rad = 1.d9
 
     read(unit_id, nml=cordex_config, iostat=status_id)
     if (status_id /= 0) then
@@ -59,6 +61,11 @@ subroutine read_cordex_config(cfg_filename)
     end if
 
     ! Step of the sub-daily (3hr/6hr) programs: a divisor of 24 hours
+    if (bucket_pr <= 0.d0 .or. bucket_rad <= 0.d0) then
+        print *, "ERROR: bucket_pr = ", bucket_pr, ", bucket_rad = ", bucket_rad, " in ", trim(cfg_filename), &
+                 ": they must be > 0 (the bucket_mm and bucket_J of the run; 1000 and 1e9 by default)"
+        stop 93
+    end if
     if (wp_step < 1 .or. mod(24, wp_step) /= 0) then
         print *, "ERROR: wp_step = ", wp_step, " in ", trim(cfg_filename), ": it must divide 24 (e.g. 3 or 6)"
         stop 95
