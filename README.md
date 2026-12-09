@@ -267,7 +267,8 @@ See [`experiments/README.md`](experiments/README.md) for the full details.
   * **Sub-daily step:** `wp_step` (same file, default 6) is the number of hours
     between the output times of the programs that write 3-hourly or 6-hourly
     files (pressure levels `RCM_plev_*`, soil layers `RCM_sfc_tsl`/`mrsol`/`mrsfl`):
-    `wp_step = 6` gives `6hr` files, `wp_step = 3` gives `3hr` files (e.g. for LUCAS).
+    `wp_step = 6` gives `6hr` files, `wp_step = 3` gives `3hr` files. The cordex and fpsurb
+    ini files have 3 (the 6hr files then come from `tools/aggregate.sh -f 6hr`), lucas 1.
     It must divide 24. The length of the time axis follows from it.
   * **Simulation period (optional):** `sim_start` and `sim_end`
     (`'YYYY-MM-DD_HH'`, the first and the last wrfout file). Without them the
@@ -480,6 +481,7 @@ uses). `RCM_fx_rootd.f90` writes `rootd`, the depth of the top `NROOT` soil laye
 - `rsdsdiff` (`rad` varset, `RCM_sfc_rsdsdiff`, new): the diffuse downwelling shortwave at the surface (CMIP6 3hr table, not in the CORDEX-CMIP6 tables), from the instantaneous `SWDDIF` as `rsdsdir` from `SWDDIR` (mean of the two ends of each hour), written hourly as the other radiation variables. `SWDDIF` is added to wrfout by the iofields file.
 - `tools/aggregation_table.txt` has a line for every variable of the varsets that changes in time (the fx ones have no time): the FPS-LUCAS `...Lut` variables, `th`, `rsdsdiff`, `prcmax`/`prncmax` (daily maxima from wrfxtrm, monthly mean of them), `wap*` and `vortmen*` (daily/monthly means of the 3-hourly values) and `lcvr` (the largest class of the day/month) were missing, so `aggregate.sh` skipped them.
 - `sweLut` (`RCM_sfc_snw`, factor 0.001): the sea points, missing since the snow variables are over land only, stay 1e20 (the factor turned them into 1e17).
+- Radiation, snow and soil written 3-hourly, not 6-hourly: the clear-sky radiation (`rsdscs`, `rldscs`, `rsuscs`, `rluscs`, `rsutcs`, `rlutcs`), `snc`, `snd`, `snm`, `snw`, `mrfso`, `mrsfl` (`outstep = 3`) and, through `wp_step = 3` in the cordex and fpsurb ini files, `mrso`, `mrsol`, `tsl`, `mrro`, `mrros` (lucas keeps `wp_step = 1`). The hourly ones are unchanged. The CORDEX-CMIP6 6hr files are made by `tools/aggregate.sh -f 6hr`.
 - `sund` (`RCM_sfc_sund`): the time with the direct normal irradiance `SWDDNI` at or above 120 W m-2 (WMO), as the CORDEX-WRF module; `SWDDNI` is added to wrfout by the iofields file. Before, it used the global `SWDOWN`, which counts bright cloudy hours, so `sund` written before is too high.
 - `irr` varset: `irrLut` is the hourly change of the accumulated irrigation water IRSIVOL + IRMIVOL + IRFIVOL, divided by 3600 s. It needs `opt_irr` > 0 and the three fields added to wrfout (`iofields_filename`: `+:h:0:IRSIVOL,IRMIVOL,IRFIVOL`, in `config/iofields_cordex_fpsurb_lucas.txt`).
 - `lut` varset: WRF has no land-use tiles, so the twelve `…Lut` variables are the grid-cell values. Each is written by the program of the corresponding variable with its own Lut header: `hflsLut`, `hfssLut`, `hussLut`, `tasLut`, `tslsiLut`, `laiLut`, `mrroLut`, `mrsoLut`, `mrsosLut`, `rlusLut`, `rsusLut`, and `sweLut` (snw × 0.001, m).
@@ -563,11 +565,12 @@ only the lowest model levels. The earlier `RCM_sfc_cape.f90`, which also wrote `
 
 **Output step of a variable (`outstep` in its header).** Every header of a variable with a time axis has `outstep`, the output step in hours. It is the highest frequency that CORDEX-CMIP6 (CMOR tables) or FPS-LUCAS request:
 - `1`: hourly;
-- `3`: 3-hourly (the pressure-level variables);
-- `6`: 6-hourly (snw, snd, snc, mrfso, snm, mrsfl, the clear-sky radiation); clh, clm and cll
-  are hourly (`outstep = 1`; CORDEX-CMIP6 asks for 6-hourly means, `outstep = 6`);
+- `3`: 3-hourly (the pressure-level variables; and snw, snd, snc, mrfso, snm, mrsfl and the
+  clear-sky radiation, which CORDEX-CMIP6 asks for at 6hr: written 3-hourly, the 6hr files are
+  made by `tools/aggregate.sh -f 6hr`); clh, clm and cll are hourly (`outstep = 1`;
+  CORDEX-CMIP6 asks for 6-hourly means, `outstep = 6`);
 - `24`: daily (siconca; the LUCAS daily alb, albc, cVeg, lai, laiLut, npp, rough; and the daily maxima/minima);
-- `0`: `wp_step` of the grid ini. This is only for the variables that CORDEX and LUCAS request at different frequencies: mrso, mrro, mrros, mrsol and tsl (CORDEX 6hr, LUCAS 1hr). So `wp_step = 6` for CORDEX and `1` for LUCAS.
+- `0`: `wp_step` of the grid ini. This is only for the variables that CORDEX and LUCAS request at different frequencies: mrso, mrro, mrros, mrsol and tsl (CORDEX 6hr, LUCAS 1hr). So `wp_step = 3` for CORDEX and FPS-URB (3-hourly; the 6hr files by `tools/aggregate.sh -f 6hr`) and `1` for LUCAS.
 
 How the step is applied:
 - The hourly programs pass their output through `resample_output` (`shared_io_subs.f90`), so a shared program (`rad`, `cloud`) writes each variable at the step of its own header. Instantaneous values ("time: point") are taken at those hours; means become the mean over them (with time bounds); "time: sum" is summed.
@@ -1188,7 +1191,8 @@ or directly on a login node for a few variables:
     at its ends. Only whole windows (the start or end of a simulation inside a
     window is left out). Missing values (1e20) stay missing.
   * Variables without finer files (written at 6hr by their program, e.g. the soil
-    variables with `wp_step = 6`) are left alone. Metadata as for daily files
+    variables written at 6hr) are left alone. The radiation, snow and soil variables that
+    CORDEX-CMIP6 asks for at 6hr are written 3-hourly, so their 6hr files come from here. Metadata as for daily files
     (`...found in table CORDEX-CMIP6_6hr.`).
   ```bash
   ./run.sh -a -f 6hr cordex 2015 2020     # 6hr files (-f sub: 3hr and 6hr)

@@ -4,6 +4,6 @@ vunts = 'W m-2'
 lname = 'Surface Upwelling Clear-Sky Shortwave Radiation'
 stname = 'surface_upwelling_shortwave_flux_in_air_assuming_clear_sky'
 cmethods = 'area: time: mean'
-outstep = 6           ! hours (output step); CORDEX-CMIP6 6h
+outstep = 3           ! hours (output step); CORDEX-CMIP6 6h, written 3-hourly (6hr: aggregate.sh -f 6hr)
 factor = 0.           ! costant to multipy variable with ( used only if /= 0)
 !
