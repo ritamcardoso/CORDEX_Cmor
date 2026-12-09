@@ -1,7 +1,7 @@
 program read_wrfout
 ! RCM_sfc_rsdsdiff: surface diffuse downwelling shortwave (rsdsdiff), the hourly mean taken as
-! the mean of the two instantaneous SWDDIF fields at the ends of the hour (as rsdsdir), then
-! the mean over the output step (outstep of the header, 3 hours: CMIP6 3hr).
+! the mean of the two instantaneous SWDDIF fields at the ends of the hour (as rsdsdir), written
+! hourly as the other radiation variables (the CMIP6 table has it at 3hr).
 ! WRF has no accumulated diffuse shortwave; SWDDIF must be added to wrfout (iofields:
 ! +:h:0:SWDDIF, in config/iofields_cordex_fpsurb_lucas.txt).
 ! Use external modules for variables and shared subroutines
@@ -173,7 +173,6 @@ adayf = pad_int(day-1, 2)
 ahourf = pad_int(hour-1, 2)
 
 freq='1hr'
-call resample_output        ! output step: outstep of the header (hours; 0 = wp_step of the grid ini)
 frequency=trim(adjustl(freq))
 
 ! Create output filename based on metadata
