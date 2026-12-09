@@ -147,7 +147,7 @@ real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D
 real, dimension(:,:), allocatable :: vo_mu, vo_mv, vo_mt  ! map factors at U, V and mass points, with halo (RCM_plev_vortmen)
 real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i
 ! accumulated total since the start (WRF accumulation + bucket count x bucket size) and the
-! previous hour's, in double precision (RCM_sfc_rad, RCM_sfc_pr, RCM_sfc_prc): in single
+! previous hour's, in double precision (RCM_sfc_rad, RCM_sfc_pr, RCM_sfc_prc, RCM_sfc_irrLut): in single
 ! precision the total keeps ~7 digits, so the hourly difference loses resolution as it grows
 real(8), dimension(:,:), allocatable :: acc_d, acc_d_i
 ! WRF bucket sizes, grid ini (as bucket_mm, bucket_J in the run's namelist.input &physics):
