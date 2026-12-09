@@ -145,6 +145,10 @@ real, dimension(:,:), allocatable :: msftx, msfty     ! map scale factors (RCM_f
 real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D fields (RCM_sfc_interception, RCM_sfc_cVeg)
 real, dimension(:,:), allocatable :: vo_mu, vo_mv, vo_mt  ! map factors at U, V and mass points, with halo (RCM_plev_vortmen)
 real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i
+! accumulated total since the start (WRF accumulation + bucket count x bucket size) and the
+! previous hour's, in double precision (RCM_sfc_rad, RCM_sfc_pr, RCM_sfc_prc): in single
+! precision the total keeps ~7 digits, so the hourly difference loses resolution as it grows
+real(8), dimension(:,:), allocatable :: acc_d, acc_d_i
 real, dimension(:,:), allocatable :: u_s, v_s, wind10, ust, t2, q2, uas, vas, ro, psf
 real, dimension(:,:), allocatable :: t2_i, q2_i, psf_i, wind10_i
 real, dimension(:,:), allocatable :: rainc, rainnc, i_rainc, i_rainnc, rainsh
