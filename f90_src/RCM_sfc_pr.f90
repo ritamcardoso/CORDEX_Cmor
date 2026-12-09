@@ -195,8 +195,8 @@ subroutine calc_pr
 !
 do ix=1,nlon
   do iy=1,nlat
-    acc_d(ix,iy)=(real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*1000.d0)+(real(rainnc(ix,iy),8)+real(i_rainnc(ix,iy),8)*1000.d0) &
-                +real(rainsh(ix,iy),8)   ! bucket_mm = 1000 mm
+    acc_d(ix,iy)=(real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*bucket_pr)+(real(rainnc(ix,iy),8)+real(i_rainnc(ix,iy),8)*bucket_pr) &
+                +real(rainsh(ix,iy),8)
   enddo
 enddo
 !
@@ -208,7 +208,7 @@ subroutine calc_prc
 !
 do ix=1,nlon
   do iy=1,nlat
-    acc_d(ix,iy)=real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*1000.d0   ! bucket_mm = 1000 mm
+    acc_d(ix,iy)=real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*bucket_pr
   enddo
 enddo
 !

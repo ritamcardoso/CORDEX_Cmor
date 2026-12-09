@@ -128,7 +128,7 @@ subroutine calc_rad
 !
 do ix=1,nlon
   do iy=1,nlat
-    acc_d(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*1.d9   ! bucket_J = 1e9 J m-2
+    acc_d(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*bucket_rad
   enddo
 enddo
 !
