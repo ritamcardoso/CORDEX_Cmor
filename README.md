@@ -616,7 +616,7 @@ can be used as a mask at any time step. It is not in `ORDER`; run it with
 
 ### WRF output fields (`config/iofields_cordex_fpsurb_lucas.txt`)
 
-The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
+The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`; `SWDDIR`, the direct shortwave at the surface for `rsdsdir`, which no program reads yet: the `rsdsdir` header still reads `ACSWDNBC`, the clear-sky downwelling shortwave, the same field as `rsdscs`), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
 
 - The file has only `+` lines. Append it at the end of the experiment's iofields file: WRF applies the lines in order, so a field removed above is added back.
 - WRF stops reading at the first blank line; a line with `#` anywhere is a comment.
