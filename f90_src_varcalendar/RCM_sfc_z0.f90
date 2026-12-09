@@ -117,9 +117,7 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_a(:,:)=nint(1000.d0*wrfv2D(:,:))
-
-        outvar_h(:,:,issh)=float(outvar_a(:,:))/1000.d0
+        outvar_h(:,:,issh)=real(nint(1.d6*wrfv2D(:,:), 8)/1.d6)    ! 1e-6 m: z0 over sea is 1e-5 to 1e-3 m
 
       enddo loop_h    ! end of the files of the chunk
 

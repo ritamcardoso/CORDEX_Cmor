@@ -10,6 +10,11 @@ use netcdf
 
 call init_cordex_environment
 
+! rounding of the written values: 1e-4 (K, m s-1); precipitation rates (prcmax, prncmax, in
+! kg m-2 s-1, where 1e-4 is 0.36 mm/h) to 1e-8 kg m-2 s-1 (3.6e-5 mm/h)
+xscale = 1.d4
+if (trim(vunits) == 'kg m-2 s-1') xscale = 1.d8
+
 ! --- Read Grid Information (Latitude, Longitude) ---
 
 call read_geog
@@ -110,9 +115,7 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_a(:,:)=nint(10000.d0*wrfv3D(:,:,day))
-
-        outvar_h(:,:,issh)=float(outvar_a(:,:))/10000.d0
+        outvar_h(:,:,issh)=real(nint(xscale*wrfv3D(:,:,day), 8)/xscale)
 !
     enddo  loop_d     ! end day
 
