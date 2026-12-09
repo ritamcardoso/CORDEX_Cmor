@@ -1426,6 +1426,7 @@ integer, intent(out) :: nout
 integer :: rs_step, rs_k0, rs_k, rs_i, rs_n, rs_j
 logical :: rs_point, rs_sum
 real, dimension(:,:), allocatable :: rs_cnt
+real(kind=8), dimension(:,:), allocatable :: rs_acc   ! window sum in double precision (no single-precision rounding)
 !
 rs_step = rs_hours
 rs_point = index(cmeth, 'time: point') > 0 .and. rs_step < 24
@@ -1447,25 +1448,25 @@ else
   rs_k0 = floor(real(bin(1,1)) / rs_step)
   nout = floor(real(bin(1,rs_n)) / rs_step) - rs_k0 + 1
   allocate(fout(size(fin,1), size(fin,2), nout), tout(nout), bout(2, nout))
-  allocate(rs_cnt(size(fin,1), size(fin,2)))
+  allocate(rs_cnt(size(fin,1), size(fin,2)), rs_acc(size(fin,1), size(fin,2)))
   rs_j = 0
   do rs_i = 1, rs_n
     rs_k = floor(real(bin(1,rs_i)) / rs_step) - rs_k0 + 1
     if (rs_k /= rs_j) then                              ! a new window
       if (rs_j > 0) call close_window
       rs_j = rs_k
-      fout(:,:,rs_j) = 0.
+      rs_acc = 0.d0
       rs_cnt = 0.
       tout(rs_j) = (rs_k0 + rs_j - 1) * rs_step + 0.5 * rs_step
       bout(:,rs_j) = (/ (rs_k0 + rs_j - 1) * rs_step, (rs_k0 + rs_j) * rs_step /)
     endif
     where (fin(:,:,rs_i) < 1.e19)
-      fout(:,:,rs_j) = fout(:,:,rs_j) + fin(:,:,rs_i)
+      rs_acc = rs_acc + real(fin(:,:,rs_i), 8)
       rs_cnt = rs_cnt + 1.
     endwhere
   enddo
   call close_window
-  deallocate(rs_cnt)
+  deallocate(rs_cnt, rs_acc)
   if (rs_complete) call drop_partial_windows
 endif
 !
@@ -1508,8 +1509,9 @@ contains
   end subroutine drop_partial_windows
 !
   subroutine close_window
+  ! the mean (or sum) of the window from the double-precision sum, rounded once to single
   where (rs_cnt > 0.)
-    fout(:,:,rs_j) = merge(fout(:,:,rs_j), fout(:,:,rs_j) / max(rs_cnt, 1.), rs_sum)
+    fout(:,:,rs_j) = real(merge(rs_acc, rs_acc / real(max(rs_cnt, 1.), 8), rs_sum))
   elsewhere
     fout(:,:,rs_j) = 1.e+20
   endwhere

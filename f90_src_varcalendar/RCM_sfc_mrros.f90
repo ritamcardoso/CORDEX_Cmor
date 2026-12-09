@@ -95,6 +95,7 @@ do vc_year = yeari, yearf
         bdtime(2, issh) = ish
 !
         outvar_h(:,:,issh)=(wrfv2D(:,:)+outvar_i(:,:))/2.
+        where (landmask <= 0.) outvar_h(:,:,issh) = huge_val   ! area: mean where land: missing at sea (LANDMASK = 0)
 !
         outvar_i=wrfv2D        
 !
