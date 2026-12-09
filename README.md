@@ -1149,7 +1149,12 @@ or directly on a login node for a few variables:
     them from the sub-daily files instead.
   * **Monthly:** the mean of the daily values. A plain `time: minimum` /
     `maximum` in the `mon` table means the minimum / maximum of the days.
-    Incomplete months (e.g. the last days missing) are left out.
+    Incomplete months (e.g. the last days missing) are left out. The daily values
+    are read from the daily files when they exist; with `-f mon`, the years that have
+    no daily file yet (only sub-daily ones) get their daily files written first, and
+    kept, so the daily step is never lost. Existing daily files are read, not
+    rewritten, unless their 5-year file also holds such a year (then it is rebuilt
+    with the new years and the old one moved to `superseded/`).
 * **Time:** set to the archive specifications, whatever the time stamps of the
   input (instantaneous at 00:00, or interval data at hh:30). Daily values are at
   12:00, with `time_bnds` from 00:00 to 00:00. Monthly values are in the middle

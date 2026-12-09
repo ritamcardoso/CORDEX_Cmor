@@ -26,7 +26,9 @@ Usage: $0 [options] <first year> [<last year>] [<variable> ...]
 Writes, next to the existing files of each grid (OUTPUT_DIR of the experiment):
   daily   files (5 years per file: years 1-5 and 6-0) from the 1hr/3hr/6hr files,
           or from the daily files already there (e.g. tasmax from wrfxtrm);
-  monthly files (10 years per file: years 1-0) from the daily values.
+  monthly files (10 years per file: years 1-0) from the daily values (from the daily
+          files when they exist; with -f mon, the years without daily files get theirs
+          written first, and kept).
 The files covering the years asked for are (re)built whole: a daily file of
 2011-2015 needs 2011-2015, a monthly file of 2011-2020 needs 2011-2020 (the
 years that have data). Daily or monthly files they replace are moved to
@@ -219,8 +221,25 @@ agg_var() {
     [ $do_day = 1 ] && dblocks+=("$(block 5 "$y" "$first" "$last")")
     [ $do_mon = 1 ] && mblocks+=("$(block 10 "$y" "$first" "$last")")
   done
-  mapfile -t dblocks < <(printf '%s\n' "${dblocks[@]+"${dblocks[@]}"}" | sed '/^$/d' | sort -u)
   mapfile -t mblocks < <(printf '%s\n' "${mblocks[@]+"${mblocks[@]}"}" | sed '/^$/d' | sort -u)
+  # monthly only (-f mon): the years of the monthly files that have no daily file yet (only
+  # sub-daily ones) get their daily files written too, first, and kept (not only the
+  # temporary daily values the monthly ones are made from). Existing daily files are read,
+  # not rewritten, unless their 5-year file also holds such a year (then it is rebuilt and
+  # the old one moved to superseded/, as with -f day).
+  if [ "$WANT_DAY" = 0 ] && [ $do_mon = 1 ] && [ "$dm" != "-" ] && [ "$FROM_SUB" = 0 ]; then
+    local nodaily=()
+    for blk in "${mblocks[@]+"${mblocks[@]}"}"; do
+      read -r a b <<< "$blk"
+      for ((y = a; y <= b; y++)); do
+        if [ -z "${day_src[$y]:-}" ] && [ -n "${sub_src[$y]:-}" ]; then
+          nodaily+=("$y"); dblocks+=("$(block 5 "$y" "$first" "$last")")
+        fi
+      done
+    done
+    [ ${#nodaily[@]} -gt 0 ] && echo "$v: no daily files for ${nodaily[*]} — writing them before the monthly ones"
+  fi
+  mapfile -t dblocks < <(printf '%s\n' "${dblocks[@]+"${dblocks[@]}"}" | sed '/^$/d' | sort -u)
   [ ${#dblocks[@]} -gt 0 ] || [ ${#mblocks[@]} -gt 0 ] || { echo "$v: no data for ${Y1}-${Y2} (files cover ${first}-${last}) — skipped"; return 0; }
   for blk in "${dblocks[@]+"${dblocks[@]}"}" "${mblocks[@]+"${mblocks[@]}"}"; do
     read -r a b <<< "$blk"
