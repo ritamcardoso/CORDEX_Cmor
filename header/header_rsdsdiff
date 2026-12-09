@@ -1,0 +1,9 @@
+wrfvar = 'SWDDIF'       ! RCM_sfc_rsdsdiff: mean of the instantaneous diffuse shortwave at the two ends of the hour; needs +:h:0:SWDDIF in iofields
+vaid = 'rsdsdiff'
+vunts = 'W m-2'
+lname = 'Surface Diffuse Downwelling Shortwave Radiation'
+stname = 'surface_diffuse_downwelling_shortwave_flux_in_air'
+cmethods = 'area: time: mean'
+outstep = 1           ! hours (output step); hourly as the other radiation variables (CMIP6 table: 3hr)
+factor = 0.           ! costant to multipy variable with ( used only if /= 0)
+!

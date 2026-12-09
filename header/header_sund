@@ -1,4 +1,4 @@
-wrfvar = 'SWDOWN'
+wrfvar = 'SWDDNI'       ! direct normal irradiance (W m-2), as the CORDEX-WRF module; needs +:h:0:SWDDNI in iofields
 vaid = 'sund'
 vunts = 's'
 lname = 'Daily Duration of Sunshine'

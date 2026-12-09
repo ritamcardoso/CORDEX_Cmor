@@ -441,3 +441,55 @@ pastureFrac|pastureFrac|mean|area: mean time: mean|Percentage of Land Which Is A
 lcl|lcl|mean|area: time: mean|Lifting Condensation Level Height above Ground|mean|area: time: mean|Lifting Condensation Level Height above Ground
 # FPS-LUCAS Lut variables (lut varset; grid-cell values), daily in LUCAS
 laiLut|laiLut|mean|area: mean where land time: mean|Leaf Area Index on Land-Use Tile|mean|area: mean where land time: mean|Leaf Area Index on Land-Use Tile
+hflsLut|hflsLut|mean|area: time: mean|Latent Heat Flux on Land-Use Tile|mean|area: time: mean|Latent Heat Flux on Land-Use Tile
+hfssLut|hfssLut|mean|area: time: mean|Sensible Heat Flux on Land-Use Tile|mean|area: time: mean|Sensible Heat Flux on Land-Use Tile
+hussLut|hussLut|mean|area: time: mean|Near-Surface Specific Humidity on Land-Use Tile|mean|area: time: mean|Near-Surface Specific Humidity on Land-Use Tile
+tasLut|tasLut|mean|area: time: mean|Near-Surface Air Temperature on Land-Use Tile|mean|area: time: mean|Near-Surface Air Temperature on Land-Use Tile
+tslsiLut|tslsiLut|mean|area: time: mean|Surface Temperature on Land-Use Tile|mean|area: time: mean|Surface Temperature on Land-Use Tile
+mrroLut|mrroLut|mean|area: time: mean|Total Runoff on Land-Use Tile|mean|area: time: mean|Total Runoff on Land-Use Tile
+mrsoLut|mrsoLut|mean|area: mean where land time: mean|Total Soil Moisture on Land-Use Tile|mean|area: mean where land time: mean|Total Soil Moisture on Land-Use Tile
+mrsosLut|mrsosLut|mean|area: mean where land time: mean|Moisture in Upper 0.1 m of Soil Column on Land-Use Tile|mean|area: mean where land time: mean|Moisture in Upper 0.1 m of Soil Column on Land-Use Tile
+rlusLut|rlusLut|mean|area: time: mean|Surface Upwelling Longwave on Land-Use Tile|mean|area: time: mean|Surface Upwelling Longwave on Land-Use Tile
+rsusLut|rsusLut|mean|area: time: mean|Surface Upwelling Shortwave on Land-Use Tile|mean|area: time: mean|Surface Upwelling Shortwave on Land-Use Tile
+sweLut|sweLut|mean|area: mean where land time: mean|Snow Water Equivalent on Land-Use Tile|mean|area: mean where land time: mean|Snow Water Equivalent on Land-Use Tile
+irrLut|irrLut|mean|area: mean where land time: mean|Irrigation Flux on Land-Use Tile|mean|area: mean where land time: mean|Irrigation Flux on Land-Use Tile
+
+# Other variables of the varsets, not in the CORDEX-CMIP6 day/mon tables (written by CORDEX_Cmor)
+th|th|mean|area: time: mean|Near-Surface Potential Air Temperature|mean|area: time: mean|Near-Surface Potential Air Temperature
+rsdsdiff|rsdsdiff|mean|area: time: mean|Surface Diffuse Downwelling Shortwave Radiation|mean|area: time: mean|Surface Diffuse Downwelling Shortwave Radiation
+prcmax|prcmax|max|area: mean time: maximum|Daily Maximum Convective Precipitation|mean|area: mean time: maximum within days time: mean over days|Daily Maximum Convective Precipitation
+prncmax|prncmax|max|area: mean time: maximum|Daily Maximum Grid Scale Precipitation|mean|area: mean time: maximum within days time: mean over days|Daily Maximum Grid Scale Precipitation
+wap1000|wap1000|mean|area: time: mean|Omega (=dp/dt) at 1000hPa|mean|area: time: mean|Omega (=dp/dt) at 1000hPa
+wap925|wap925|mean|area: time: mean|Omega (=dp/dt) at 925hPa|mean|area: time: mean|Omega (=dp/dt) at 925hPa
+wap850|wap850|mean|area: time: mean|Omega (=dp/dt) at 850hPa|mean|area: time: mean|Omega (=dp/dt) at 850hPa
+wap750|wap750|mean|area: time: mean|Omega (=dp/dt) at 750hPa|mean|area: time: mean|Omega (=dp/dt) at 750hPa
+wap700|wap700|mean|area: time: mean|Omega (=dp/dt) at 700hPa|mean|area: time: mean|Omega (=dp/dt) at 700hPa
+wap600|wap600|mean|area: time: mean|Omega (=dp/dt) at 600hPa|mean|area: time: mean|Omega (=dp/dt) at 600hPa
+wap500|wap500|mean|area: time: mean|Omega (=dp/dt) at 500hPa|mean|area: time: mean|Omega (=dp/dt) at 500hPa
+wap400|wap400|mean|area: time: mean|Omega (=dp/dt) at 400hPa|mean|area: time: mean|Omega (=dp/dt) at 400hPa
+wap300|wap300|mean|area: time: mean|Omega (=dp/dt) at 300hPa|mean|area: time: mean|Omega (=dp/dt) at 300hPa
+wap250|wap250|mean|area: time: mean|Omega (=dp/dt) at 250hPa|mean|area: time: mean|Omega (=dp/dt) at 250hPa
+wap200|wap200|mean|area: time: mean|Omega (=dp/dt) at 200hPa|mean|area: time: mean|Omega (=dp/dt) at 200hPa
+wap150|wap150|mean|area: time: mean|Omega (=dp/dt) at 150hPa|mean|area: time: mean|Omega (=dp/dt) at 150hPa
+wap100|wap100|mean|area: time: mean|Omega (=dp/dt) at 100hPa|mean|area: time: mean|Omega (=dp/dt) at 100hPa
+wap70|wap70|mean|area: time: mean|Omega (=dp/dt) at 70hPa|mean|area: time: mean|Omega (=dp/dt) at 70hPa
+wap50|wap50|mean|area: time: mean|Omega (=dp/dt) at 50hPa|mean|area: time: mean|Omega (=dp/dt) at 50hPa
+wap30|wap30|mean|area: time: mean|Omega (=dp/dt) at 30hPa|mean|area: time: mean|Omega (=dp/dt) at 30hPa
+vortmen1000|vortmen1000|mean|area: time: mean|Relative Vorticity at 1000hPa|mean|area: time: mean|Relative Vorticity at 1000hPa
+vortmen925|vortmen925|mean|area: time: mean|Relative Vorticity at 925hPa|mean|area: time: mean|Relative Vorticity at 925hPa
+vortmen850|vortmen850|mean|area: time: mean|Relative Vorticity at 850hPa|mean|area: time: mean|Relative Vorticity at 850hPa
+vortmen750|vortmen750|mean|area: time: mean|Relative Vorticity at 750hPa|mean|area: time: mean|Relative Vorticity at 750hPa
+vortmen700|vortmen700|mean|area: time: mean|Relative Vorticity at 700hPa|mean|area: time: mean|Relative Vorticity at 700hPa
+vortmen600|vortmen600|mean|area: time: mean|Relative Vorticity at 600hPa|mean|area: time: mean|Relative Vorticity at 600hPa
+vortmen500|vortmen500|mean|area: time: mean|Relative Vorticity at 500hPa|mean|area: time: mean|Relative Vorticity at 500hPa
+vortmen400|vortmen400|mean|area: time: mean|Relative Vorticity at 400hPa|mean|area: time: mean|Relative Vorticity at 400hPa
+vortmen300|vortmen300|mean|area: time: mean|Relative Vorticity at 300hPa|mean|area: time: mean|Relative Vorticity at 300hPa
+vortmen250|vortmen250|mean|area: time: mean|Relative Vorticity at 250hPa|mean|area: time: mean|Relative Vorticity at 250hPa
+vortmen200|vortmen200|mean|area: time: mean|Relative Vorticity at 200hPa|mean|area: time: mean|Relative Vorticity at 200hPa
+vortmen150|vortmen150|mean|area: time: mean|Relative Vorticity at 150hPa|mean|area: time: mean|Relative Vorticity at 150hPa
+vortmen100|vortmen100|mean|area: time: mean|Relative Vorticity at 100hPa|mean|area: time: mean|Relative Vorticity at 100hPa
+vortmen70|vortmen70|mean|area: time: mean|Relative Vorticity at 70hPa|mean|area: time: mean|Relative Vorticity at 70hPa
+vortmen50|vortmen50|mean|area: time: mean|Relative Vorticity at 50hPa|mean|area: time: mean|Relative Vorticity at 50hPa
+vortmen30|vortmen30|mean|area: time: mean|Relative Vorticity at 30hPa|mean|area: time: mean|Relative Vorticity at 30hPa
+# lcvr: dominant land-cover class (landuse varset), a category: the largest class of the day/month (it changes at most once a year)
+lcvr|lcvr|max|area: point time: maximum|Land Cover Dominant Class|max|area: point time: maximum|Land Cover Dominant Class

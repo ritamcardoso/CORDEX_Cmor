@@ -5,6 +5,14 @@ program read_wrfout
 ! simulation period sim_start..sim_end of the grid ini (time_chunk, set_time_step).
 ! Change f90_src/RCM_sfc_sund.f90 and rerun tools/make_varcalendar.py rather than this file.
 !
+!
+! RCM_sfc_sund — sund, duration of sunshine (s per hour; summed to days by aggregate.sh):
+! the time of the hour with the direct normal irradiance SWDDNI (wrfvar of the header)
+! at or above 120 W m-2 (WMO), as the CORDEX-WRF module. SWDDNI is taken as linear
+! between the two instantaneous values at the ends of the hour. SWDDNI is not in wrfout
+! by default: iofields +:h:0:SWDDNI (config/iofields_cordex_fpsurb_lucas.txt).
+! Before: global SWDOWN >= 120 W m-2, which counts bright cloudy hours (too much sunshine).
+!
 ! Use external modules for variables and shared subroutines
 use datvar_s
 use shared_io_subs
