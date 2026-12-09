@@ -32,6 +32,7 @@ allocate(wind10(nlon,nlat))
 allocate(u_s(nlon,nlat))
 allocate(v_s(nlon,nlat))
 allocate(ust(nlon,nlat))
+allocate(znt(nlon,nlat))
 allocate(wrfv2D(nlon, nlat))
 
 it = 0
@@ -105,11 +106,35 @@ do vc_year = yeari, yearf
         status=nf90_get_var(ncid,varid,ust,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading UST from '//trim(infile))
 !
+! ZNT (WRF's own roughness length, as the deprecated RCM_sfc_rough): used where the
+! formula below has no answer. Optional: without it those points are missing.
+        status=nf90_inq_varid(ncid,'ZNT',varid)
+        z0_znt = (status == nf90_noerr)
+        if (z0_znt) then
+          status=nf90_get_var(ncid,varid,znt,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+          call ncerror(status,'reading ZNT from '//trim(infile))
+        elseif (.not. z0_warned) then
+          write(*,*) 'RCM_sfc_z0: no ZNT in '//trim(infile)//': points with U10 = 0 or UST = 0 are missing'
+          z0_warned = .true.
+        endif
+!
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
         wind10(:,:)=sqrt(u_s(:,:)**2+v_s(:,:)**2)
-        wrfv2D(:,:)=10./exp(0.4*wind10(:,:)/ust(:,:))
+! neutral log law at 10 m: z0 = 10 exp(-k U10 / u*), k = 0.4. With UST = 0 it is undefined
+! (NaN for U10 = 0, 0 otherwise) and with U10 = 0 it gives 10 m: there ZNT is written.
+        do iy = 1, nlat
+          do ix = 1, nlon
+            if (ust(ix,iy) > 0. .and. wind10(ix,iy) > 0.) then
+              wrfv2D(ix,iy) = 10./exp(0.4*wind10(ix,iy)/ust(ix,iy))
+            elseif (z0_znt) then
+              wrfv2D(ix,iy) = znt(ix,iy)
+            else
+              wrfv2D(ix,iy) = huge_val
+            endif
+          enddo
+        enddo
 
         ish = ish + 1
         issh = issh + 1
@@ -117,7 +142,11 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh)=real(nint(1.d6*wrfv2D(:,:), 8)/1.d6)    ! 1e-6 m: z0 over sea is 1e-5 to 1e-3 m
+        where (wrfv2D < huge_val)                  ! 1e-6 m: z0 over sea is 1e-5 to 1e-3 m
+          outvar_h(:,:,issh) = real(nint(1.d6*wrfv2D, 8)/1.d6)
+        elsewhere
+          outvar_h(:,:,issh) = huge_val
+        end where
 
       enddo loop_h    ! end of the files of the chunk
 
