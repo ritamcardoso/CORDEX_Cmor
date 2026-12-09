@@ -116,7 +116,9 @@ frequency=trim(adjustl(freq))
 outfile=trim(dir_out)//trim(vaid)//trim(outdom)//trim(freq)//'_'//trim(time_range(ttime,ntime))//'.nc'
 fnameout=trim(adjustl(outfile))
 
-if (factor /= 0.) outvar_h = outvar_h * factor
+if (factor /= 0.) then              ! sweLut: kg m-2 -> m; the sea points stay missing (1e20)
+  where (outvar_h < huge_val) outvar_h = outvar_h * factor
+endif
 
 call date_and_time(date,times,zone,values)
 !

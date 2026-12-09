@@ -19,8 +19,9 @@
 # (ACSWDNBC is clear-sky, not direct), SWDDIF for rsdsdiff; SWDDNI, the direct normal
 # irradiance, for sund (DNI >= 120 W m-2)
 +:h:0:SWDDIR,SWDDIF,SWDDNI
-# Roughness length: z0 (out2) and rough (lsm)
-+:h:0:ZNT
+# Roughness length: z0 (out2, CORDEX) and rough (lsm); cosine of the solar zenith angle (COSZEN,
+# on the stream by default; kept in case a direct normal irradiance must be made from SWDDIR)
++:h:0:ZNT,COSZEN
 # Soil and runoff
 +:h:0:SMOIS,SH2O,TSLB,DZS,RUNSF,RUNSB
 # Grid, map factors and land use (fx: LANDUSEF, DZS read from the first wrfout file)
