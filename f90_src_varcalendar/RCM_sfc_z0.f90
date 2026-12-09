@@ -5,12 +5,17 @@ program read_wrfout
 ! simulation period sim_start..sim_end of the grid ini (time_chunk, set_time_step).
 ! Change f90_src/RCM_sfc_z0.f90 and rerun tools/make_varcalendar.py rather than this file.
 !
+!
+! RCM_sfc_z0 — z0, surface roughness length (m): WRF's roughness length ZNT of the
+! surface layer (wrfvar of the header), every cell, as RCM_sfc_rough. ZNT is not in
+! wrfout by default: iofields +:h:0:ZNT (config/iofields_cordex_fpsurb_lucas.txt).
+! Before: z0 = 10 exp(-0.4 U10/UST), f90_src/deprecated/RCM_sfc_z0.f90.
+!
 ! Use external modules for variables and shared subroutines
 use datvar_s
 use shared_io_subs
 use netcdf
 !implicit none
-
 
 ! --- Read configuration using shared_io_subs subroutine
 
@@ -21,17 +26,11 @@ call init_cordex_environment
 call read_geog
 
 ! --- Initialising grid and time counters
-nz = 10
 nzt = nz + 1
 nhours = 24
 
 
 ! --- Main Processing Loops ---
-allocate(outvar_a(nlon, nlat))
-allocate(wind10(nlon,nlat))
-allocate(u_s(nlon,nlat))
-allocate(v_s(nlon,nlat))
-allocate(ust(nlon,nlat))
 allocate(wrfv2D(nlon, nlat))
 
 it = 0
@@ -65,51 +64,17 @@ do vc_year = yeari, yearf
 
         status = nf90_open(infile, nf90_nowrite, ncid)
         call ncerror(status,'opening '//trim(infile))
-!
-        if(it == 0)then
-          allocate(cosalp(nlon,nlat))
-          allocate(sinalp(nlon,nlat))
-!
-          status=nf90_inq_varid(ncid,'COSALPHA',varid)
-          call ncerror(status,'getting var id COSALPHA in '//trim(infile))
-!
-          status=nf90_get_var(ncid,varid,cosalp,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-          call ncerror(status,'reading COSALPHA from '//trim(infile))
-!
-          status=nf90_inq_varid(ncid,'SINALPHA',varid)
-          call ncerror(status,'getting var id SINALPHA in '//trim(infile))
-!
-          status=nf90_get_var(ncid,varid,sinalp,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-          call ncerror(status,'reading SINALPHA from '//trim(infile))
-          it=it+1
-!
-        endif
-!
+
         ! Read wrf var
-!
-        status=nf90_inq_varid(ncid,'U10',varid)
-        call ncerror(status,'getting var id U10 in '//trim(infile))
+        status = nf90_inq_varid(ncid, wrfvar, varid)
+        call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status=nf90_get_var(ncid,varid,u_s,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading U10 from '//trim(infile))
-!
-        status=nf90_inq_varid(ncid,'V10',varid)
-        call ncerror(status,'getting var id V10 in '//trim(infile))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
-        status=nf90_get_var(ncid,varid,v_s,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading V10 from '//trim(infile))
-!
-        status=nf90_inq_varid(ncid,'UST',varid)
-        call ncerror(status,'getting var id UST in '//trim(infile))
-
-        status=nf90_get_var(ncid,varid,ust,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading UST from '//trim(infile))
-!
-        status=nf90_close(ncid)
+        status = nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
-!
-        wind10(:,:)=sqrt(u_s(:,:)**2+v_s(:,:)**2)
-        wrfv2D(:,:)=10./exp(0.4*wind10(:,:)/ust(:,:))
+
 
         ish = ish + 1
         issh = issh + 1
@@ -117,9 +82,7 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_a(:,:)=nint(1000.d0*wrfv2D(:,:))
-
-        outvar_h(:,:,issh)=float(outvar_a(:,:))/1000.d0
+        outvar_h(:,:,issh) = wrfv2D
 
       enddo loop_h    ! end of the files of the chunk
 
@@ -146,13 +109,13 @@ adayf = pad_int(day-1, 2)
 ahourf = pad_int(hour-1, 2)
 
 freq='1hr'
+call resample_output        ! output step: outstep of the header (hours; 0 = wp_step of the grid ini)
 frequency=trim(adjustl(freq))
 
 ! Create output filename based on metadata
 outfile=trim(dir_out)//trim(vaid)//trim(outdom)//trim(freq)//'_'//trim(time_range(ttime,ntime))//'.nc'
 fnameout=trim(adjustl(outfile))
 
-if (factor /= 0.) outvar_h = outvar_h * factor
 
 call date_and_time(date,times,zone,values)
 !

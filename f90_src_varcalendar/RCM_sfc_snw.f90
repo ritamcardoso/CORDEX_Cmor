@@ -82,6 +82,7 @@ do vc_year = yeari, yearf
         outvar_a(:,:)=nint(100.d0*wrfv2D(:,:))
 
         outvar_h(:,:,issh)=float(outvar_a(:,:))/100.d0
+        where (landmask <= 0.) outvar_h(:,:,issh) = huge_val   ! CORDEX-CMIP6: missing where the land fraction is 0 (no snow on sea ice)
 
       enddo loop_h    ! end of the files of the chunk
 

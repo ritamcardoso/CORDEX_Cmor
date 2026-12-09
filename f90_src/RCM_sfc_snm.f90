@@ -161,7 +161,7 @@ contains
 !
 subroutine calc_snm
 !
-outvar=0.
+outvar=huge_val                  ! CORDEX-CMIP6: missing where there is no land (was 0)
 do iy=1,nlat
   do ix=1,nlon
     if(landmask(ix,iy) >0.)then

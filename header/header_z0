@@ -1,4 +1,4 @@
-wrfvar = 'UST'
+wrfvar = 'ZNT'        ! RCM_sfc_z0: WRF's roughness length, written as it is (as rough)
 vaid = 'z0'
 vunts = 'm'
 lname = 'Surface Roughness Length'

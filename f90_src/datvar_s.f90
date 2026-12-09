@@ -110,6 +110,7 @@ integer, dimension(:,:), allocatable :: bdtime, outvar_a
 
 ! Real Scalars 
 real :: tv, tc, slope
+real(8) :: xscale    ! RCM_sfc_xtrm*: values written rounded to 1/xscale (1e-4; 1e-8 for rates in kg m-2 s-1)
 real :: t2_C, q2_m, psf_kPa, wind2, Rn_MJ, ghf, vpres, es_kPa, gam, ET0   ! RCM_sfc_evspsblpot (slope above)
 real(kind=8) :: es_pa, des_pa                                            ! RCM_sfc_evspsblpot: es (Pa) and d es / dT (Pa K-1), es_wexler_dt
 real :: dx_geo, dy_geo                                                      ! RCM_fx_areacella
