@@ -156,10 +156,13 @@ real(8), dimension(:,:), allocatable :: acc_d, acc_d_i
 ! total is <field> + I_<field> * bucket (RCM_sfc_pr, prc, rad, evspsblpot)
 real(8) :: bucket_pr    ! mm (RAINC, RAINNC); default 1000
 real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...); default 1e9
-! WRF radiation time step, grid ini (radt of the run's namelist.input &physics, minutes; default
-! 0): calc_coszen gives the cosine of the solar zenith angle at the middle of WRF's last
-! radiation call before the output time (t - radt/2), as the SWDDIR it divides (RCM_sfc_sund)
-real(8) :: radt
+! WRF radiation time step (minutes; RCM_sfc_sund): calc_coszen gives the cosine of the solar
+! zenith angle at the middle of WRF's last radiation call before the output time (t - radt/2),
+! as the SWDDIR it divides. set_radt reads it from the global attribute RADT of wrfout (WRF
+! writes its namelist radt there); without it, 0 (the output time) with a warning.
+real(8) :: radt = 0.d0
+real(8) :: radt_att                ! set_radt: RADT read from wrfout
+logical :: radt_done = .false.     ! set_radt: radt known
 ! calc_coszen (shared_io_subs): solar geometry of NOAA's Solar Calculator (Meeus), double precision
 real(8) :: cz_t, cz_utc, cz_jc, cz_l0, cz_manom, cz_ecc, cz_ctr, cz_om, cz_lam, cz_eps, cz_yy
 real(8) :: cz_eot, cz_declin, cz_hrang, cz_lat, cz_tloc
@@ -265,7 +268,7 @@ namelist /cordex_config/ &
     wrfvar, vaid, height, pres, vunits, vunts, &
     lname, stname, cmethods, factor, &
     projection, pole_lat, pole_lon, truelat1, truelat2, stand_lon, cen_lat, &
-    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad, radt
+    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad
 
 namelist /global_metadata/ &
     conventions, activity_id, contact, cordex_domain, domain_name, &

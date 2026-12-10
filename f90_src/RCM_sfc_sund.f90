@@ -6,7 +6,8 @@ program read_wrfout
 ! the cosine of the solar zenith angle, as WRF makes SWDDNI (RRTMG: swddir/coszen). COSZEN is
 ! not read from wrfout: calc_coszen (shared_io_subs) computes it with NOAA's Solar Calculator
 ! (Meeus 1991; within ~0.015 deg of the NREL SPA), in double precision, at the middle of
-! WRF's last radiation call (radt of the grid ini). DNI is 0 with the sun below the horizon (COSZEN <= 0), and
+! WRF's last radiation call (radt: the global attribute RADT of
+! wrfout, set_radt). DNI is 0 with the sun below the horizon (COSZEN <= 0), and
 ! COSZEN is taken as at least 0.01 (no division by a vanishing cosine at sunrise and sunset).
 ! DNI is taken as linear between its two instantaneous values at the ends of the hour.
 ! SWDDIR is not in wrfout by default: iofields +:h:0:SWDDIR (config/iofields_cordex_fpsurb_lucas.txt).
@@ -132,7 +133,8 @@ do year = yeari, yearf,1
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
 ! direct normal irradiance (W m-2): SWDDIR / COSZEN (COSZEN at least 0.01, NOAA Solar Calculator,
-! double precision); 0 with the sun below the horizon
+! double precision); 0 with the sun below the horizon. radt: wrfout attribute RADT
+        call set_radt(ncid, infile)
         call calc_coszen(year, month, day, hour, czen)
         where (czen > 0.d0)
           wrfv2D = real(dble(wrfv2D) / max(czen, 0.01d0))

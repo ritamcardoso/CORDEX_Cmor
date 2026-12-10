@@ -52,7 +52,6 @@ subroutine read_cordex_config(cfg_filename)
     cape_ice = 0
     bucket_pr  = 1000.d0      ! WRF default bucket sizes (bucket_mm, bucket_J)
     bucket_rad = 1.d9
-    radt = 0.d0               ! WRF radiation time step (minutes; calc_coszen)
 
     read(unit_id, nml=cordex_config, iostat=status_id)
     if (status_id /= 0) then
@@ -1311,9 +1310,30 @@ end function hours_label
 !
 !-----------------------------------------------------------------------
 !
+! set_radt(ncid, infile): the WRF radiation time step radt (minutes) for calc_coszen, once:
+! the global attribute RADT of the open wrfout file (WRF writes its namelist radt there);
+! without it, 0 (cos z at the output time), with a warning.
+subroutine set_radt(ncid, infile)
+use netcdf
+integer, intent(in) :: ncid
+character(len=*), intent(in) :: infile
+if (radt_done) return
+radt_done = .true.
+status = nf90_get_att(ncid, nf90_global, 'RADT', radt_att)
+if (status == nf90_noerr .and. radt_att >= 0.d0) then
+  radt = radt_att
+  write(*,'(a,f7.2,a)') ' radt = ', radt, ' min (attribute RADT of '//trim(infile)//')'
+else
+  radt = 0.d0
+  write(*,'(a)') ' WARNING: no attribute RADT in '//trim(infile)//': cos z at the output time (radt = 0)'
+endif
+end subroutine set_radt
+!
+!-----------------------------------------------------------------------
+!
 ! calc_coszen(y, m, d, h, cz): the cosine of the solar zenith angle at every grid point (lat,
 ! lon of the geo_em file), at h UTC of y-m-d minus radt/2 (the middle of WRF's last radiation
-! call before the output time; radt of the grid ini, minutes, default 0), in double precision,
+! call before the output time; radt in minutes, set_radt), in double precision,
 ! with NOAA's Solar Calculator (Meeus 1991, Astronomical Algorithms): the sun's position from
 ! its orbit, T in Julian centuries from 2000-01-01 12 UTC (proleptic Gregorian, any year):
 !   L0 = 280.46646 + 36000.76983 T + 0.0003032 T2           mean longitude (deg)
