@@ -1,11 +1,13 @@
 program read_wrfout
 !
 ! RCM_sfc_sund — sund, duration of sunshine (s per hour; summed to days by aggregate.sh):
-! the time of the hour with the direct normal irradiance SWDDNI (wrfvar of the header)
-! at or above 120 W m-2 (WMO), as the CORDEX-WRF module. SWDDNI is taken as linear
-! between the two instantaneous values at the ends of the hour. SWDDNI is not in wrfout
-! by default: iofields +:h:0:SWDDNI (config/iofields_cordex_fpsurb_lucas.txt).
-! Before: global SWDOWN >= 120 W m-2, which counts bright cloudy hours (too much sunshine).
+! the time of the hour with the direct normal irradiance at or above 120 W m-2 (WMO).
+! DNI = SWDDIR / COSZEN, the direct shortwave on the horizontal (wrfvar of the header) over
+! the cosine of the solar zenith angle, as WRF makes SWDDNI (RRTMG: swddir/coszen; 0 with
+! the sun below the horizon, COSZEN <= 0; COSZEN at least 1e-4, as WRF's FARMS). DNI is taken
+! as linear between its two instantaneous values at the ends of the hour.
+! SWDDIR is not in wrfout by default: iofields +:h:0:SWDDIR (config/iofields_cordex_fpsurb_lucas.txt);
+! COSZEN is (also listed there). Wrfout without SWDDIR: f90_src/deprecated/old_wrfout/RCM_sfc_sund.f90.
 !
 ! Use external modules for variables and shared subroutines
 use datvar_s
@@ -53,6 +55,7 @@ if (ihour > 0) ish = ish + ihour - 1
 allocate(outvar(nlon,nlat))
 allocate(outvar_i(nlon,nlat))
 allocate(wrfv2D(nlon,nlat))
+allocate(czen(nlon,nlat))
 !
 it = 0
 yearf=yeari+1
@@ -124,6 +127,18 @@ do year = yeari, yearf,1
 !
         status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
+!
+        status=nf90_inq_varid(ncid,'COSZEN',varid)
+        call ncerror(status,'getting var id COSZEN in '//trim(infile))
+        status=nf90_get_var(ncid,varid,czen,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        call ncerror(status,'reading COSZEN from '//trim(infile))
+!
+! direct normal irradiance (W m-2): SWDDIR / COSZEN; 0 with the sun below the horizon
+        where (czen > 0.)
+          wrfv2D = wrfv2D / max(czen, 1.e-4)
+        elsewhere
+          wrfv2D = 0.
+        end where
 !
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))

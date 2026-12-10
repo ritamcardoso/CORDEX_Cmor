@@ -487,7 +487,7 @@ uses). `RCM_fx_rootd.f90` writes `rootd`, the depth of the top `NROOT` soil laye
 - Radiation, snow and soil written 3-hourly, not 6-hourly: the clear-sky radiation (`rsdscs`, `rldscs`, `rsuscs`, `rluscs`, `rsutcs`, `rlutcs`), `snc`, `snd`, `snm`, `snw`, `mrfso`, `mrsfl` (`outstep = 3`) and, through `wp_step = 3` in the cordex and fpsurb ini files, `mrso`, `mrsol`, `tsl`, `mrro`, `mrros` (lucas keeps `wp_step = 1`). The hourly ones are unchanged. The CORDEX-CMIP6 6hr files are made by `tools/aggregate.sh -f 6hr`.
 - Means over several hours (3hr, 6hr, daily outputs of the hourly programs, `resample_time` in `shared_io_subs.f90`) are summed in double precision and rounded once to single precision; before, the sum was kept in single precision (differences up to about 1e-5 W m-2 for the radiation). The radiation is then limited only by WRF itself: the accumulated fields in wrfout are single precision and stay below `bucket_J`, so an hourly value can be off by up to about `bucket_J` × 6e-8 / 3600 s (0.018 W m-2 for `bucket_J` = 1e9, 0.002 W m-2 for 1e8). A smaller `bucket_J` in the WRF namelist (with the same `bucket_rad` in the grid ini) makes it smaller.
 - `mrro`, `mrros` (and `mrroLut`): missing at sea (`LANDMASK` = 0), as their `area: mean where land`; before, WRF's sea values were written.
-- `sund` (`RCM_sfc_sund`): the time with the direct normal irradiance `SWDDNI` at or above 120 W m-2 (WMO), as the CORDEX-WRF module; `SWDDNI` is added to wrfout by the iofields file. Before, it used the global `SWDOWN`, which counts bright cloudy hours, so `sund` written before is too high.
+- `sund` (`RCM_sfc_sund`): the time with the direct normal irradiance at or above 120 W m-2 (WMO), DNI = `SWDDIR` / `COSZEN` (as WRF makes `SWDDNI`: 0 with the sun below the horizon, `COSZEN` at least 1e-4), linear between the two ends of the hour; `SWDDIR` is added to wrfout by the iofields file, `COSZEN` is there by default. Before, it used the global `SWDOWN`, which counts bright cloudy hours, so `sund` written before is too high.
 - `irrLut` (`RCM_sfc_irrLut`): the three accumulated irrigation fields (IRSIVOL + IRMIVOL + IRFIVOL) are added and differenced in double precision, as `pr` and the radiation. In single precision the sum rounded to the resolution of the total (0.002 mm at 20000 mm), so each hourly value could be off by about that much.
 - `irr` varset: `irrLut` is the hourly change of the accumulated irrigation water IRSIVOL + IRMIVOL + IRFIVOL, divided by 3600 s. It needs `opt_irr` > 0 and the three fields added to wrfout (`iofields_filename`: `+:h:0:IRSIVOL,IRMIVOL,IRFIVOL`, in `config/iofields_cordex_fpsurb_lucas.txt`).
 - `lut` varset: WRF has no land-use tiles, so the twelve `…Lut` variables are the grid-cell values. Each is written by the program of the corresponding variable with its own Lut header: `hflsLut`, `hfssLut`, `hussLut`, `tasLut`, `tslsiLut`, `laiLut`, `mrroLut`, `mrsoLut`, `mrsosLut`, `rlusLut`, `rsusLut`, and `sweLut` (snw × 0.001, m).
@@ -633,7 +633,7 @@ can be used as a mask at any time step. It is not in `ORDER`; run it with
 
 ### WRF output fields (`config/iofields_cordex_fpsurb_lucas.txt`)
 
-The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`; `SWDDIR`, the direct shortwave at the surface, read by `RCM_sfc_rsdsdir` for `rsdsdir`; `SWDDIF`, the diffuse shortwave at the surface, read by `RCM_sfc_rsdsdiff` for `rsdsdiff`; `SWDDNI`, the direct normal irradiance, read by `RCM_sfc_sund` for `sund`), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
+The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`; `SWDDIR`, the direct shortwave at the surface, read by `RCM_sfc_rsdsdir` for `rsdsdir`; `SWDDIF`, the diffuse shortwave at the surface, read by `RCM_sfc_rsdsdiff` for `rsdsdiff`; `SWDDIR` with `COSZEN` also for `sund`, the direct normal irradiance SWDDIR/COSZEN), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
 
 - The file has only `+` lines. Append it at the end of the experiment's iofields file: WRF applies the lines in order, so a field removed above is added back.
 - WRF stops reading at the first blank line; a line with `#` anywhere is a comment.
@@ -1216,7 +1216,7 @@ or directly on a login node for a few variables:
 ### `tools/check_wrfout.py` — wrfout without some fields (written before an iofields change)
 
 The programs stop when a field they read is not in wrfout. wrfout written before a field was
-added to `config/iofields_cordex_fpsurb_lucas.txt` (`SWDDIR`, `SWDDIF`, `SWDDNI`, `ZNT` in
+added to `config/iofields_cordex_fpsurb_lucas.txt` (`SWDDIR`, `SWDDIF`, `ZNT` in
 Dec 2026) needs another varsets file. `tools/check_wrfout.py` checks the first wrfout (and
 wrfxtrm) file of each grid against the fields every program of the varsets reads (the
 header's `wrfvar`, `I_<wrfvar>`, the fields the program opens and needs; not the optional
@@ -1226,8 +1226,8 @@ ones, not `fx`) and, if some are missing, writes `config/<varsets file>_oldwrfou
   `deprecated/old_wrfout/RCM_sfc_VAR:<var>`: `run_out_generic.sh` builds the program of
   `f90_src/deprecated/old_wrfout/` (and its `f90_src_varcalendar` copy) and reads the header
   of `header/deprecated/old_wrfout/` where they exist, else the usual ones;
-  * `sund` without `SWDDNI`: the header with `SWDOWN` (global shortwave ≥ 120 W m-2, more
-    sunshine than the WMO direct normal ≥ 120 W m-2), the same program;
+  * `sund` without `SWDDIR`: the earlier program, with the header with `SWDOWN` (global
+    shortwave ≥ 120 W m-2, more sunshine than the WMO direct normal ≥ 120 W m-2);
   * `z0` without `ZNT`: z0 = 10 exp(-0.4 U10/UST) (the program before `ZNT`, rounded to
     1e-6 m, missing where U10 or UST is 0);
 * any other variable that needs a missing field is left out (`rsdsdir` without `SWDDIR`,

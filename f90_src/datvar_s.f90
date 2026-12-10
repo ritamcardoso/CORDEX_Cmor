@@ -143,6 +143,7 @@ real(kind=8), dimension(:), allocatable :: buoy_c, zrel_c, ben_c   ! one column,
 ! Real 2D Allocatable Arrays
 real, dimension(:,:), allocatable :: sftlf, hgt, runsf, pblh
 real, dimension(:,:), allocatable :: msftx, msfty     ! map scale factors (RCM_fx_areacella)
+real, dimension(:,:), allocatable :: czen             ! RCM_sfc_sund: COSZEN, cosine of the solar zenith angle
 real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D fields (RCM_sfc_interception, RCM_sfc_cVeg)
 real, dimension(:,:), allocatable :: vo_mu, vo_mv, vo_mt  ! map factors at U, V and mass points, with halo (RCM_plev_vortmen)
 real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i

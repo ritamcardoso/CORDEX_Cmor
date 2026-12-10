@@ -1,4 +1,4 @@
-wrfvar = 'SWDOWN'       ! no SWDDNI in wrfout: the global shortwave >= 120 W m-2 (more sunshine than the WMO direct normal >= 120 W m-2)
+wrfvar = 'SWDOWN'       ! no SWDDIR in wrfout (deprecated/old_wrfout/RCM_sfc_sund): the global shortwave >= 120 W m-2 (more sunshine than the WMO direct normal >= 120 W m-2)
 vaid = 'sund'
 vunts = 's'
 lname = 'Daily Duration of Sunshine'

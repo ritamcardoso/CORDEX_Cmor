@@ -2,7 +2,7 @@
 """
 tools/check_wrfout.py — check that the wrfout (and wrfxtrm) files of an experiment have every
 field the programs of the varsets read, and, when some are missing (wrfout written before a
-field was added to config/iofields_cordex_fpsurb_lucas.txt, e.g. SWDDIR, SWDDIF, SWDDNI, ZNT),
+field was added to config/iofields_cordex_fpsurb_lucas.txt, e.g. SWDDIR, SWDDIF, ZNT),
 write a varsets file for those files:
   - a variable with a fallback in tools/wrfout_fallback.txt is moved to a group of its
     folder (e.g. deprecated/old_wrfout/RCM_sfc_VAR:z0): run_out_generic.sh then builds the

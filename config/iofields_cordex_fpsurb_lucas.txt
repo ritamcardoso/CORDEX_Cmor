@@ -16,11 +16,11 @@
 +:h:0:ACSWDNB,ACSWUPB,ACLWDNB,ACLWUPB,ACSWDNBC,ACSWUPBC,ACLWDNBC,ACLWUPBC,ACSWDNT,ACSWUPT,ACLWUPT,ACSWUPTC,ACLWUPTC
 +:h:0:I_ACSWDNB,I_ACSWUPB,I_ACLWDNB,I_ACLWUPB,I_ACSWDNBC,I_ACSWUPBC,I_ACLWDNBC,I_ACLWUPBC,I_ACSWDNT,I_ACSWUPT,I_ACLWUPT,I_ACSWUPTC,I_ACLWUPTC
 # Direct and diffuse shortwave at the surface (W m-2, instantaneous): SWDDIR for rsdsdir
-# (ACSWDNBC is clear-sky, not direct), SWDDIF for rsdsdiff; SWDDNI, the direct normal
-# irradiance, for sund (DNI >= 120 W m-2)
-+:h:0:SWDDIR,SWDDIF,SWDDNI
+# (ACSWDNBC is clear-sky, not direct) and sund (direct normal SWDDIR/COSZEN >= 120 W m-2),
+# SWDDIF for rsdsdiff
++:h:0:SWDDIR,SWDDIF
 # Roughness length: z0 (out2, CORDEX) and rough (lsm); cosine of the solar zenith angle (COSZEN,
-# on the stream by default; kept in case a direct normal irradiance must be made from SWDDIR)
+# on the stream by default) for sund (direct normal irradiance SWDDIR/COSZEN)
 +:h:0:ZNT,COSZEN
 # Soil and runoff
 +:h:0:SMOIS,SH2O,TSLB,DZS,RUNSF,RUNSB
