@@ -24,7 +24,8 @@ replaced as above, everything else is kept. A program that does not follow the t
 reported and left out (convert it by hand: HAND below lists the ones that are).
 
 Usage:
-  tools/make_varcalendar.py            write f90_src_varcalendar (and its parallel/)
+  tools/make_varcalendar.py            write f90_src_varcalendar (and its parallel/, and
+                                       deprecated/old_wrfout/ from f90_src/deprecated/old_wrfout)
   tools/make_varcalendar.py --check    exit 1 if f90_src_varcalendar differs from what
                                        the conversion of f90_src gives (after a change
                                        in f90_src, run it without --check)
@@ -295,7 +296,12 @@ def convert(name, text):
 
 def targets():
     out = []
-    for d, o in [(SRC, OUT), (PAR, OUTPAR)]:
+    # deprecated/old_wrfout: the programs for wrfout written before an iofields change
+    # (tools/check_wrfout.py, tools/wrfout_fallback.txt)
+    old = os.path.join('deprecated', 'old_wrfout')
+    for d, o in [(SRC, OUT), (PAR, OUTPAR), (os.path.join(SRC, old), os.path.join(OUT, old))]:
+        if not os.path.isdir(d):
+            continue
         for f in sorted(os.listdir(d)):
             if not (f.startswith('RCM_') and f.endswith('.f90')):
                 continue
@@ -312,6 +318,8 @@ def main():
     for name, src, dst in targets():
         try:
             new = convert(name, open(src).read())
+            if os.path.dirname(src) not in (SRC, PAR):      # deprecated/old_wrfout: its own path in the note
+                new = new.replace(f'f90_src/{name}.f90', os.path.relpath(src, ROOT))
         except Skip as e:
             bad.append(f'{os.path.relpath(src, ROOT)}: {e}')
             continue

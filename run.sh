@@ -9,6 +9,8 @@
 #   ./run.sh -n fpsurb 2015 2020         dry run: checks and shows what would be submitted
 #   ./run.sh -a fpsurb 2015 2020         daily and monthly files from the output (tools/aggregate.sh)
 #   ./run.sh -a -f 6hr cordex 2015 2020  6-hourly files from the 1hr/3hr ones (-f 3hr|6hr|sub|day|mon|both)
+#   ./run.sh -V varsets_chain_oldwrfout.sh cordex 2015 2020   with another varsets file of config/
+#                                        (e.g. the one tools/check_wrfout.py writes for old wrfout)
 # It works out the dates and year_lim, checks the setup, and calls submit.sh
 # (README.md §0). The job settings still come from env.site.sh and config/.
 #----------------------------------------------------------------
@@ -34,6 +36,9 @@ Usage: $0 [-n] [-c] <experiment> <first year> [<last year>] [<varset> ...]
                 the years are then variables (e.g. tas pr), not varsets
   -f <freq>     with -a: the frequencies to write (aggregate.sh -f): day, mon or
                 both (default), 3hr, 6hr or sub (3hr and 6hr, from the finer files)
+  -V <file>     the varsets file of config/ to use instead of varsets_chain.sh /
+                varsets_single.sh (e.g. varsets_chain_oldwrfout.sh, written by
+                tools/check_wrfout.py for wrfout without some of the fields)
   -n            dry run: do the checks and show the commands, submit nothing
 
 Examples:
@@ -44,13 +49,14 @@ EOF
   exit 1
 }
 
-DRY=0; CHAIN=0; AGG=0; AGG_FREQ=""
-while getopts "ncaf:h" opt; do
+DRY=0; CHAIN=0; AGG=0; AGG_FREQ=""; VFILE=""
+while getopts "ncaf:V:h" opt; do
   case "$opt" in
     n) DRY=1 ;;
     c) CHAIN=1 ;;
     a) AGG=1 ;;
     f) AGG_FREQ="$OPTARG" ;;
+    V) VFILE="${OPTARG##*/}" ;;
     *) usage ;;
   esac
 done
@@ -88,6 +94,7 @@ fi
 
 # layout: every stream (varsets_chain.sh), or the given varsets on their own (varsets_single.sh)
 if [ ${#VSETS[@]} -gt 0 ] && [ "$CHAIN" = 0 ] && [ "$AGG" = 0 ]; then LAYOUT=varsets_single.sh; else LAYOUT=varsets_chain.sh; fi
+[ -n "$VFILE" ] && LAYOUT="$VFILE"
 [ -f "${ROOT_DIR}/config/${LAYOUT}" ] || { echo "No config/${LAYOUT}." >&2; exit 1; }
 
 # experiment: grids and WRF input folders (in a subshell; load_experiment.sh checks the ini files)
@@ -119,13 +126,28 @@ if [ ${#VSETS[@]} -gt 10 ] && [ "$CHAIN" = 0 ]; then
 fi
 
 # WRF input of the first year, per grid (a warning: the folder may only be visible on the compute nodes)
+first_wrf=()
 [ "$AGG" = 1 ] || while read -r g dom wrf out; do
   if [ ! -d "$wrf" ]; then
     warn "grid $g: the WRF output folder $wrf does not exist"
   elif ! compgen -G "${wrf}/wrfout_${g}_${Y1}-*" >/dev/null; then
     warn "grid $g: no wrfout_${g}_${Y1}-* files in $wrf"
+  else
+    f=$(compgen -G "${wrf}/wrfout_${g}_${Y1}-*" | sort | head -1); first_wrf+=(-w "$f")
+    f=$(compgen -G "${wrf}/wrfxtrm_${g}_${Y1}-*" | sort | head -1 || true); [ -n "$f" ] && first_wrf+=(-x "$f")
   fi
 done <<< "$exp_info"
+
+# Fields of the first wrfout against those the varsets read (tools/check_wrfout.py; a
+# warning: wrfout written before an iofields change needs another varsets file, -V)
+if [ ${#first_wrf[@]} -gt 0 ] && command -v python3 >/dev/null && command -v ncdump >/dev/null; then
+  chk=$(python3 "${ROOT_DIR}/tools/check_wrfout.py" -b "$LAYOUT" -n "${first_wrf[@]}" 2>&1 || true)
+  if grep -q '^Missing fields' <<< "$chk"; then
+    warn "the wrfout files lack fields that config/${LAYOUT} reads (their programs would stop):"
+    sed -n '/^Missing fields/,/^$/p' <<< "$chk" | sed '/^$/d' >&2
+    warn "write a varsets file for them with  tools/check_wrfout.py -e ${EXP}$([ "$LAYOUT" = varsets_single.sh ] && echo ' -s')  and run with  -V <that file>"
+  fi
+fi
 
 [ "$errors" -eq 0 ] || { echo "$errors problem(s) — nothing submitted." >&2; exit 1; }
 

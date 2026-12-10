@@ -1,0 +1,16 @@
+# tools/wrfout_fallback.txt — what tools/check_wrfout.py does with a variable when a field it
+# reads is not in the wrfout (or wrfxtrm) files, e.g. wrfout written before a field was added
+# to config/iofields_cordex_fpsurb_lucas.txt.
+# Columns (separated by |): field | variable | action
+#   <folder>   the program and/or header of f90_src/<folder>/ and header/<folder>/ (where they
+#              exist; else the usual ones), which do without that field
+#   optional   the program reads the field only when it is there: nothing to do
+# A variable that needs a missing field and has no line here is left out of the varsets.
+#
+# sund: SWDDIR (iofields since Dec 2026; DNI = SWDDIR/cos z) -> the global SWDOWN >= 120 W m-2
+SWDDIR|sund|deprecated/old_wrfout
+# z0: ZNT (iofields, all experiments since Dec 2026) -> z0 = 10 exp(-0.4 U10/UST)
+ZNT|z0|deprecated/old_wrfout
+# wsgsmax: QKE only with MYNN (gust_b01 when it is in wrfout)
+QKE|wsgsmax|optional
+# rsdsdir (SWDDIR) and rsdsdiff (SWDDIF) have no other source in wrfout: left out

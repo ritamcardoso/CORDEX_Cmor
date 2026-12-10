@@ -1310,6 +1310,89 @@ end function hours_label
 !
 !-----------------------------------------------------------------------
 !
+! set_radt(ncid, infile): the WRF radiation time step radt (minutes) for calc_coszen, once:
+! the global attribute RADT of the open wrfout file (WRF writes its namelist radt there);
+! without it, 0 (cos z at the output time), with a warning.
+subroutine set_radt(ncid, infile)
+use netcdf
+integer, intent(in) :: ncid
+character(len=*), intent(in) :: infile
+if (radt_done) return
+radt_done = .true.
+status = nf90_get_att(ncid, nf90_global, 'RADT', radt_att)
+if (status == nf90_noerr .and. radt_att >= 0.d0) then
+  radt = radt_att
+  write(*,'(a,f7.2,a)') ' radt = ', radt, ' min (attribute RADT of '//trim(infile)//')'
+else
+  radt = 0.d0
+  write(*,'(a)') ' WARNING: no attribute RADT in '//trim(infile)//': cos z at the output time (radt = 0)'
+endif
+end subroutine set_radt
+!
+!-----------------------------------------------------------------------
+!
+! calc_coszen(y, m, d, h, cz): the cosine of the solar zenith angle at every grid point (lat,
+! lon of the geo_em file), at h UTC of y-m-d minus radt/2 (the middle of WRF's last radiation
+! call before the output time; radt in minutes, set_radt), in double precision,
+! with NOAA's Solar Calculator (Meeus 1991, Astronomical Algorithms): the sun's position from
+! its orbit, T in Julian centuries from 2000-01-01 12 UTC (proleptic Gregorian, any year):
+!   L0 = 280.46646 + 36000.76983 T + 0.0003032 T2           mean longitude (deg)
+!   M  = 357.52911 + 35999.05029 T - 0.0001537 T2           mean anomaly (deg)
+!   e  = 0.016708634 - 0.000042037 T - 0.0000001267 T2      eccentricity
+!   C  = (1.914602 - 0.004817 T - 0.000014 T2) sin M + (0.019993 - 0.000101 T) sin 2M
+!        + 0.000289 sin 3M                                  equation of the centre (deg)
+!   lambda = L0 + C - 0.00569 - 0.00478 sin(125.04 - 1934.136 T)   apparent longitude
+!   eps = 23 deg 26' (21.448 - 46.815 T - 0.00059 T2 + 0.001813 T3)" + 0.00256 cos(125.04
+!         - 1934.136 T)                                     obliquity
+!   decl = asin(sin eps sin lambda);  y = tan2(eps/2)
+!   eot (min) = 4 deg(y sin 2L0 - 2e sin M + 4ey sin M cos 2L0 - y2/2 sin 4L0 - 1.25e2 sin 2M)
+!   hour angle = 15 (UTC + eot/60 + lon/15 - 12) deg
+!   cos z = sin lat sin decl + cos lat cos decl cos(hour angle), kept within [-1, 1].
+! Within ~0.015 deg of the NREL SPA (1850-2100). (Spencer 1971: up to ~0.7 deg; WRF's
+! radconst, 23.5 deg obliquity and a circular orbit: up to ~1.2 deg.)
+subroutine calc_coszen(y, m, d, h, cz)
+integer, intent(in) :: y, m, d, h
+real(8), dimension(:,:), intent(out) :: cz
+real(8), parameter :: pi8 = 3.14159265358979323846d0, degrad8 = pi8/180.d0
+!
+! time of the solar geometry: days since 1970-01-01, hours UTC, Julian centuries from J2000
+cz_t = dble(days_from_civil(y, m, d)) + (dble(h) - radt/120.d0)/24.d0
+cz_day = floor(cz_t)
+cz_utc = (cz_t - dble(cz_day))*24.d0
+cz_jc = (cz_t + 2440587.5d0 - 2451545.d0)/36525.d0
+!
+! the sun: mean longitude, mean anomaly, eccentricity, equation of the centre, apparent
+! longitude, obliquity (deg), declination (rad), equation of time (minutes)
+cz_l0 = modulo(280.46646d0 + cz_jc*(36000.76983d0 + 0.0003032d0*cz_jc), 360.d0)
+cz_manom = 357.52911d0 + cz_jc*(35999.05029d0 - 0.0001537d0*cz_jc)
+cz_ecc = 0.016708634d0 - cz_jc*(0.000042037d0 + 0.0000001267d0*cz_jc)
+cz_ctr = sin(cz_manom*degrad8)*(1.914602d0 - cz_jc*(0.004817d0 + 0.000014d0*cz_jc)) &
+         + sin(2.d0*cz_manom*degrad8)*(0.019993d0 - 0.000101d0*cz_jc) &
+         + sin(3.d0*cz_manom*degrad8)*0.000289d0
+cz_om = 125.04d0 - 1934.136d0*cz_jc
+cz_lam = cz_l0 + cz_ctr - 0.00569d0 - 0.00478d0*sin(cz_om*degrad8)
+cz_eps = 23.d0 + (26.d0 + (21.448d0 - cz_jc*(46.815d0 + cz_jc*(0.00059d0 - cz_jc*0.001813d0)))/60.d0)/60.d0 &
+         + 0.00256d0*cos(cz_om*degrad8)
+cz_declin = asin(sin(cz_eps*degrad8)*sin(cz_lam*degrad8))
+cz_yy = tan(cz_eps*degrad8/2.d0)**2
+cz_eot = 4.d0/degrad8*(cz_yy*sin(2.d0*cz_l0*degrad8) - 2.d0*cz_ecc*sin(cz_manom*degrad8) &
+         + 4.d0*cz_ecc*cz_yy*sin(cz_manom*degrad8)*cos(2.d0*cz_l0*degrad8) &
+         - 0.5d0*cz_yy**2*sin(4.d0*cz_l0*degrad8) - 1.25d0*cz_ecc**2*sin(2.d0*cz_manom*degrad8))
+!
+! hour angle and cos z at every grid point
+do cz_j = 1, nlat
+  do cz_i = 1, nlon
+    cz_tloc = cz_utc + cz_eot/60.d0 + dble(lon(cz_i,cz_j))/15.d0
+    cz_hrang = 15.d0*(cz_tloc - 12.d0)*degrad8
+    cz_lat = dble(lat(cz_i,cz_j))*degrad8
+    cz(cz_i,cz_j) = sin(cz_lat)*sin(cz_declin) + cos(cz_lat)*cos(cz_declin)*cos(cz_hrang)
+    cz(cz_i,cz_j) = min(max(cz(cz_i,cz_j), -1.d0), 1.d0)
+  enddo
+enddo
+end subroutine calc_coszen
+!
+!-----------------------------------------------------------------------
+!
 ! Days since 1970-01-01 of a (proleptic Gregorian) date, and back.
 pure function days_from_civil(yy, m, d) result(days)
     integer, intent(in) :: yy, m, d

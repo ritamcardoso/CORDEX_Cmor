@@ -46,13 +46,16 @@ cd $ROOT_DIR                         # the repo (or a symlink to run.sh)
 ./run.sh fpsurb 2015 2020 soil fx    # only these varsets, each on its own
 ./run.sh -n fpsurb 2015 2020         # dry run: check and show, submit nothing
 ./run.sh -a fpsurb 2015 2020         # afterwards: daily and monthly files (§11)
+./run.sh -V varsets_chain_oldwrfout.sh cordex 2015 2020   # another varsets file (old wrfout, §11)
 ```
 
 `run.sh <experiment> <first year> [<last year>] [<varset> ...]` works out
 the dates and `year_lim`, checks the setup and calls `submit.sh` for you.
 It checks `env.site.sh`, the experiment folder and its ini files, and the
-varset names, and warns if there are no `wrfout` files for the first year.
-It lists every problem and submits nothing until they are fixed.
+varset names, and warns if there are no `wrfout` files for the first year,
+or if the first wrfout lacks fields the varsets read (`tools/check_wrfout.py`, §11:
+wrfout written before an iofields change). It lists every problem and submits
+nothing until they are fixed.
 
 * **Without varsets** it submits `run_analysis.sh`: every stream in
   `ORDER`, chained year by year (as in *Standard submission* below).
@@ -484,7 +487,7 @@ uses). `RCM_fx_rootd.f90` writes `rootd`, the depth of the top `NROOT` soil laye
 - Radiation, snow and soil written 3-hourly, not 6-hourly: the clear-sky radiation (`rsdscs`, `rldscs`, `rsuscs`, `rluscs`, `rsutcs`, `rlutcs`), `snc`, `snd`, `snm`, `snw`, `mrfso`, `mrsfl` (`outstep = 3`) and, through `wp_step = 3` in the cordex and fpsurb ini files, `mrso`, `mrsol`, `tsl`, `mrro`, `mrros` (lucas keeps `wp_step = 1`). The hourly ones are unchanged. The CORDEX-CMIP6 6hr files are made by `tools/aggregate.sh -f 6hr`.
 - Means over several hours (3hr, 6hr, daily outputs of the hourly programs, `resample_time` in `shared_io_subs.f90`) are summed in double precision and rounded once to single precision; before, the sum was kept in single precision (differences up to about 1e-5 W m-2 for the radiation). The radiation is then limited only by WRF itself: the accumulated fields in wrfout are single precision and stay below `bucket_J`, so an hourly value can be off by up to about `bucket_J` × 6e-8 / 3600 s (0.018 W m-2 for `bucket_J` = 1e9, 0.002 W m-2 for 1e8). A smaller `bucket_J` in the WRF namelist (with the same `bucket_rad` in the grid ini) makes it smaller.
 - `mrro`, `mrros` (and `mrroLut`): missing at sea (`LANDMASK` = 0), as their `area: mean where land`; before, WRF's sea values were written.
-- `sund` (`RCM_sfc_sund`): the time with the direct normal irradiance `SWDDNI` at or above 120 W m-2 (WMO), as the CORDEX-WRF module; `SWDDNI` is added to wrfout by the iofields file. Before, it used the global `SWDOWN`, which counts bright cloudy hours, so `sund` written before is too high.
+- `sund` (`RCM_sfc_sund`): the time with the direct normal irradiance at or above 120 W m-2 (WMO), DNI = `SWDDIR` / cos z, linear between the two ends of the hour. cos z is not read from wrfout (`COSZEN` is not needed): `calc_coszen` (`shared_io_subs.f90`) computes it at every grid point with NOAA's Solar Calculator (Meeus 1991, *Astronomical Algorithms*: the sun's position from its orbit, any year; within ~0.015° of the NREL SPA from 1850 to 2100, where Spencer's 1971 series is up to ~0.7° off and WRF's own formula ~1.2°), in double precision, at the middle of WRF's last radiation call before the output time (t − `radt`/2; `radt`, minutes, is the global attribute `RADT` that WRF writes in wrfout; without it, the output time, with a warning). Without the shift (sun at the output time), with `radt` = 12 and hourly output, daily `sund` under clear sky is ~5–6 min (~0.8%) off on average, up to ~30 min, in the sunrise and sunset hours. DNI is 0 with the sun below the horizon and cos z is taken as at least 0.01. `SWDDIR` is added to wrfout by the iofields file. Before, it used the global `SWDOWN`, which counts bright cloudy hours, so `sund` written before is too high.
 - `irrLut` (`RCM_sfc_irrLut`): the three accumulated irrigation fields (IRSIVOL + IRMIVOL + IRFIVOL) are added and differenced in double precision, as `pr` and the radiation. In single precision the sum rounded to the resolution of the total (0.002 mm at 20000 mm), so each hourly value could be off by about that much.
 - `irr` varset: `irrLut` is the hourly change of the accumulated irrigation water IRSIVOL + IRMIVOL + IRFIVOL, divided by 3600 s. It needs `opt_irr` > 0 and the three fields added to wrfout (`iofields_filename`: `+:h:0:IRSIVOL,IRMIVOL,IRFIVOL`, in `config/iofields_cordex_fpsurb_lucas.txt`).
 - `lut` varset: WRF has no land-use tiles, so the twelve `…Lut` variables are the grid-cell values. Each is written by the program of the corresponding variable with its own Lut header: `hflsLut`, `hfssLut`, `hussLut`, `tasLut`, `tslsiLut`, `laiLut`, `mrroLut`, `mrsoLut`, `mrsosLut`, `rlusLut`, `rsusLut`, and `sweLut` (snw × 0.001, m).
@@ -630,7 +633,7 @@ can be used as a mask at any time step. It is not in `ORDER`; run it with
 
 ### WRF output fields (`config/iofields_cordex_fpsurb_lucas.txt`)
 
-The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`; `SWDDIR`, the direct shortwave at the surface, read by `RCM_sfc_rsdsdir` for `rsdsdir`; `SWDDIF`, the diffuse shortwave at the surface, read by `RCM_sfc_rsdsdiff` for `rsdsdiff`; `SWDDNI`, the direct normal irradiance, read by `RCM_sfc_sund` for `sund`), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
+The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`; `SWDDIR`, the direct shortwave at the surface, read by `RCM_sfc_rsdsdir` for `rsdsdir`; `SWDDIF`, the diffuse shortwave at the surface, read by `RCM_sfc_rsdsdiff` for `rsdsdiff`; `SWDDIR` also for `sund`, the direct normal irradiance SWDDIR/cos z with cos z computed by `calc_coszen`, NOAA Solar Calculator), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
 
 - The file has only `+` lines. Append it at the end of the experiment's iofields file: WRF applies the lines in order, so a field removed above is added back.
 - WRF stops reading at the first blank line; a line with `#` anywhere is a comment.
@@ -639,7 +642,9 @@ The iofields lines that put in wrfout every field the programs of the CORDEX, FP
 - The daily extremes (`wxtrm`) come from the wrfxtrm file, stream 3 with `output_diagnostics = 1`; the file lists them on `h:3` too.
 - Read only from geo_em, so not in the file: `HGT_M`, `CLAT`/`CLONG`, `XLAT_M`/`XLONG_M`, `FRC_URB2D`, `SCT_DOM` and the projection attributes.
 
-When a program starts reading a new wrfout field, add it to the file.
+When a program starts reading a new wrfout field, add it to the file. wrfout written
+before a line was added lacks that field: `tools/check_wrfout.py` (§11) writes a varsets
+file for it, with the older programs where there are (`tools/wrfout_fallback.txt`).
 
 ### Fortran program naming
 
@@ -1207,6 +1212,41 @@ or directly on a login node for a few variables:
   archive jobs (`run_cp_generic.sh`) of the varsets afterwards. The archive
   job picks files by their **first** year, so include the first year of each
   5- or 10-year file (e.g. 2011 for `..._day_20110101-20151231.nc`).
+
+### `tools/check_wrfout.py` — wrfout without some fields (written before an iofields change)
+
+The programs stop when a field they read is not in wrfout. wrfout written before a field was
+added to `config/iofields_cordex_fpsurb_lucas.txt` (`SWDDIR`, `SWDDIF`, `ZNT` in
+Dec 2026) needs another varsets file. `tools/check_wrfout.py` checks the first wrfout (and
+wrfxtrm) file of each grid against the fields every program of the varsets reads (the
+header's `wrfvar`, `I_<wrfvar>`, the fields the program opens and needs; not the optional
+ones, not `fx`) and, if some are missing, writes `config/<varsets file>_oldwrfout.sh`:
+
+* a variable with a line in `tools/wrfout_fallback.txt` is moved to a group of that folder,
+  `deprecated/old_wrfout/RCM_sfc_VAR:<var>`: `run_out_generic.sh` builds the program of
+  `f90_src/deprecated/old_wrfout/` (and its `f90_src_varcalendar` copy) and reads the header
+  of `header/deprecated/old_wrfout/` where they exist, else the usual ones;
+  * `sund` without `SWDDIR`: the earlier program, with the header with `SWDOWN` (global
+    shortwave ≥ 120 W m-2, more sunshine than the WMO direct normal ≥ 120 W m-2);
+  * `z0` without `ZNT`: z0 = 10 exp(-0.4 U10/UST) (the program before `ZNT`, rounded to
+    1e-6 m, missing where U10 or UST is 0);
+* any other variable that needs a missing field is left out (`rsdsdir` without `SWDDIR`,
+  `rsdsdiff` without `SWDDIF`, `rough` without `ZNT`, the urban variables without the
+  urban fields…). A varset left empty is taken out of `ORDER` and of its stream (`NEXT`
+  and `ADVANCE_YEAR` pass to the link before it).
+
+The new file is the varsets file it starts from with these changes appended (gitignored;
+regenerate it after a change in that file). `run.sh` runs the check on the first wrfout of
+the years asked for and warns when fields are missing.
+
+```bash
+tools/check_wrfout.py -e cordex                 # from varsets_chain.sh: varsets_chain_oldwrfout.sh
+tools/check_wrfout.py -e cordex -s              # from varsets_single.sh
+tools/check_wrfout.py -w /path/wrfout_d01_2015-01-01_00_00_00 -n   # one file, report only
+./run.sh -V varsets_chain_oldwrfout.sh cordex 2015 2020
+./run.sh -V varsets_single_oldwrfout.sh cordex 2015 2020 out2 rad
+```
+Needs `python3` and `ncdump`. Without a wrfxtrm file the `wxtrm` programs are not checked.
 
 ### `tools/ncrepack-cordex` — repack existing files
 

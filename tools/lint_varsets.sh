@@ -111,7 +111,9 @@ done
 #
 #--- 6. Every program has an .f90 file, every variable a header -
 # Each program name (after VAR substitution) needs f90_src/<name>.f90,
-# and each variable needs header/header_<var>.
+# and each variable needs header/header_<var>. A pattern with a folder
+# (<folder>/RCM_..._VAR, e.g. deprecated/old_wrfout/, from tools/check_wrfout.py) may take
+# them from f90_src/<folder>/ and header/<folder>/.
 #
 for vs in "${!VARSETS[@]}"; do
   IFS=';' read -r -a groups <<< "${VARSETS[$vs]}"
@@ -119,14 +121,14 @@ for vs in "${!VARSETS[@]}"; do
     prog_pattern="${group%%:*}"
     IFS=',' read -r -a vars <<< "${group#*:}"
     for var in "${vars[@]}"; do
-      prog_name="${prog_pattern/VAR/${var}}"
-      f90_path="${REPO_DIR}/f90_src/${prog_name}.f90"
-      if [ ! -f "${f90_path}" ]; then
-        err "VARSETS[$vs]: program '${prog_name}' (from pattern '${prog_pattern}', var '${var}') has no f90_src/${prog_name}.f90."
+      sub_dir=""; pp="${prog_pattern}"
+      if [[ "$pp" == */* ]]; then sub_dir="${pp%/*}/"; pp="${pp##*/}"; fi
+      prog_name="${pp/VAR/${var}}"
+      if [ ! -f "${REPO_DIR}/f90_src/${sub_dir}${prog_name}.f90" ] && [ ! -f "${REPO_DIR}/f90_src/${prog_name}.f90" ]; then
+        err "VARSETS[$vs]: program '${prog_name}' (from pattern '${prog_pattern}', var '${var}') has no f90_src/${sub_dir}${prog_name}.f90."
       fi
-      header_path="${REPO_DIR}/header/header_${var}"
-      if [ ! -f "${header_path}" ]; then
-        err "VARSETS[$vs]: variable '${var}' has no header/header_${var}."
+      if [ ! -f "${REPO_DIR}/header/${sub_dir}header_${var}" ] && [ ! -f "${REPO_DIR}/header/header_${var}" ]; then
+        err "VARSETS[$vs]: variable '${var}' has no header/${sub_dir}header_${var}."
       fi
     done
   done

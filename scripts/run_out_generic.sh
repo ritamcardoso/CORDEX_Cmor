@@ -194,6 +194,11 @@ for(( j = ${yeari}; j <= ${yearf}; j++ )) ; do
   #
   for group in "${groups[@]}"; do
    prog_pattern="${group%%:*}"
+   # A pattern with a folder (e.g. deprecated/old_wrfout/RCM_sfc_VAR, written by
+   # tools/check_wrfout.py for wrfout without some fields): the program and the header
+   # of that folder (f90_src/<folder>/, header/<folder>/) where they exist, else the usual ones.
+   sub_dir=""
+   if [[ "${prog_pattern}" == */* ]]; then sub_dir="${prog_pattern%/*}"; prog_pattern="${prog_pattern##*/}"; fi
    IFS=',' read -r -a var <<< "${group#*:}"
 
    #
@@ -220,7 +225,10 @@ for(( j = ${yeari}; j <= ${yearf}; j++ )) ; do
     echo "!" >> inputlist.inp
     echo "! Variable" >> inputlist.inp
     echo "!" >> inputlist.inp
-    cat ${HEADER_DIR}/header_${var[$v]} >> inputlist.inp
+    hdr="${HEADER_DIR}/header_${var[$v]}"
+    [ -n "${sub_dir}" ] && [ -f "${HEADER_DIR}/${sub_dir}/header_${var[$v]}" ] && hdr="${HEADER_DIR}/${sub_dir}/header_${var[$v]}"
+    [ "${hdr}" = "${HEADER_DIR}/header_${var[$v]}" ] || echo "Header: ${hdr}"
+    cat "${hdr}" >> inputlist.inp
     echo "!" >> inputlist.inp
     echo "/" >> inputlist.inp
 
@@ -243,14 +251,18 @@ for(( j = ${yeari}; j <= ${yearf}; j++ )) ; do
     # with one thread per core. A varset without CPUS runs serially.
     src_dir="${PROG_DIR}"; omp=""
     par_dir="${PROG_DIR_PARALLEL:-${PROG_DIR%/}_parallel}"
+    vc_dir="${VARCAL_DIR}"
+    if [ -n "${sub_dir}" ] && [ -f "${PROG_DIR}/${sub_dir}/${PROG_NAME}.f90" ]; then
+      src_dir="${PROG_DIR}/${sub_dir}"; par_dir="${src_dir}/parallel"; vc_dir="${VARCAL_DIR}/${sub_dir}"
+    fi
     # Variable calendar (sim_start/sim_end in the grid ini): the program of
     # f90_src_varcalendar (and its parallel/ copy). Programs without a time
     # loop (fx) are only in f90_src.
     if [ "${VARCAL}" = "1" ]; then
-      if [ -f "${VARCAL_DIR}/${PROG_NAME}.f90" ]; then
-        src_dir="${VARCAL_DIR}"; par_dir="${VARCAL_DIR}/parallel"
+      if [ -f "${vc_dir}/${PROG_NAME}.f90" ]; then
+        src_dir="${vc_dir}"; par_dir="${vc_dir}/parallel"
       elif [[ "${PROG_NAME}" != RCM_fx_* ]]; then
-        fail "${PROG_NAME}.f90 is not in ${VARCAL_DIR} (sim_start/sim_end are set in the grid ini)"
+        fail "${PROG_NAME}.f90 is not in ${vc_dir} (sim_start/sim_end are set in the grid ini)"
       fi
     fi
     omp_cpus="${CPUS[$VARSET]:-1}"; omp_cores="${SLURM_CPUS_PER_TASK:-${omp_cpus}}"
