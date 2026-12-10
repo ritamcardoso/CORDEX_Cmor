@@ -52,6 +52,7 @@ subroutine read_cordex_config(cfg_filename)
     cape_ice = 0
     bucket_pr  = 1000.d0      ! WRF default bucket sizes (bucket_mm, bucket_J)
     bucket_rad = 1.d9
+    radt = 0.d0               ! WRF radiation time step (minutes; calc_coszen)
 
     read(unit_id, nml=cordex_config, iostat=status_id)
     if (status_id /= 0) then
@@ -1307,6 +1308,56 @@ function hours_label(t) result(label)
     call civil_from_days(days_from_civil(iniyear, 1, 1) + t / 24, y, m, d)
     write(label, '(i4.4,a,i2.2,a,i2.2,a,i2.2)') y, '-', m, '-', d, '_', mod(t, 24)
 end function hours_label
+!
+!-----------------------------------------------------------------------
+!
+! calc_coszen(y, m, d, h, cz): the cosine of the solar zenith angle at every grid point (lat,
+! lon of the geo_em file), at h UTC of y-m-d minus radt/2 (the middle of WRF's last radiation
+! call before the output time; radt of the grid ini, minutes, default 0). The algorithm of WRF,
+! module_radiation_driver.F (WRF 4.5.1), in double precision:
+!   julian: day of the year from 0 (1 January 00 UTC) with the fraction of the day (WRF's
+!           grid%julian, currentDayOfYearReal - 1);
+!   radconst: declination = asin(sin(23.5 deg) sin(L)), the longitude of the sun from the
+!           vernal equinox L = 360/365 (julian - 80) deg (julian + 285 before day 80);
+!   calc_coszen: equation of time (Spencer 1971, as WRF, with da = 2 pi (julian - 1)/365),
+!           in minutes = 229.18 x (0.000075 + 0.001868 cos da - 0.032077 sin da
+!           - 0.014615 cos 2da - 0.04089 sin 2da); solar time = UTC + eot/60 + lon/15 (h),
+!           hour angle = 15 (solar time - 12) deg; cos z = sin lat sin decl + cos lat cos decl
+!           cos(hour angle), kept within [-1, 1].
+subroutine calc_coszen(y, m, d, h, cz)
+integer, intent(in) :: y, m, d, h
+real(8), dimension(:,:), intent(out) :: cz
+real(8), parameter :: pi8 = 3.14159265358979323846d0, degrad8 = pi8/180.d0, dpd8 = 360.d0/365.d0
+!
+! time (days since 1970-01-01) of the solar geometry, and its date
+cz_t = dble(days_from_civil(y, m, d)) + (dble(h) - radt/120.d0)/24.d0
+cz_day = floor(cz_t)
+call civil_from_days(cz_day, cz_y, cz_m, cz_d)
+cz_utc = (cz_t - dble(cz_day))*24.d0                                        ! hours UTC
+cz_julian = dble(cz_day - days_from_civil(cz_y, 1, 1)) + cz_utc/24.d0       ! WRF julian
+!
+! radconst: declination
+if (cz_julian >= 80.d0) then
+  cz_sxlong = dpd8*(cz_julian - 80.d0)
+else
+  cz_sxlong = dpd8*(cz_julian + 285.d0)
+endif
+cz_declin = asin(sin(23.5d0*degrad8)*sin(cz_sxlong*degrad8))
+!
+! calc_coszen: equation of time (minutes), hour angle, cos z
+cz_da = 2.d0*pi8*(cz_julian - 1.d0)/365.d0
+cz_eot = (0.000075d0 + 0.001868d0*cos(cz_da) - 0.032077d0*sin(cz_da) &
+          - 0.014615d0*cos(2.d0*cz_da) - 0.04089d0*sin(2.d0*cz_da))*229.18d0
+do cz_j = 1, nlat
+  do cz_i = 1, nlon
+    cz_tloc = cz_utc + cz_eot/60.d0 + dble(lon(cz_i,cz_j))/15.d0
+    cz_hrang = 15.d0*(cz_tloc - 12.d0)*degrad8
+    cz_lat = dble(lat(cz_i,cz_j))*degrad8
+    cz(cz_i,cz_j) = sin(cz_lat)*sin(cz_declin) + cos(cz_lat)*cos(cz_declin)*cos(cz_hrang)
+    cz(cz_i,cz_j) = min(max(cz(cz_i,cz_j), -1.d0), 1.d0)
+  enddo
+enddo
+end subroutine calc_coszen
 !
 !-----------------------------------------------------------------------
 !

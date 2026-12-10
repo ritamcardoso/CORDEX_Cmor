@@ -7,9 +7,8 @@
 #   optional   the program reads the field only when it is there: nothing to do
 # A variable that needs a missing field and has no line here is left out of the varsets.
 #
-# sund: SWDDIR (iofields since Dec 2026; DNI = SWDDIR/COSZEN) -> the global SWDOWN >= 120 W m-2
+# sund: SWDDIR (iofields since Dec 2026; DNI = SWDDIR/cos z) -> the global SWDOWN >= 120 W m-2
 SWDDIR|sund|deprecated/old_wrfout
-COSZEN|sund|deprecated/old_wrfout
 # z0: ZNT (iofields, all experiments since Dec 2026) -> z0 = 10 exp(-0.4 U10/UST)
 ZNT|z0|deprecated/old_wrfout
 # wsgsmax: QKE only with MYNN (gust_b01 when it is in wrfout)

@@ -143,7 +143,7 @@ real(kind=8), dimension(:), allocatable :: buoy_c, zrel_c, ben_c   ! one column,
 ! Real 2D Allocatable Arrays
 real, dimension(:,:), allocatable :: sftlf, hgt, runsf, pblh
 real, dimension(:,:), allocatable :: msftx, msfty     ! map scale factors (RCM_fx_areacella)
-real, dimension(:,:), allocatable :: czen             ! RCM_sfc_sund: COSZEN, cosine of the solar zenith angle
+real(8), dimension(:,:), allocatable :: czen          ! RCM_sfc_sund: cosine of the solar zenith angle (calc_coszen)
 real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D fields (RCM_sfc_interception, RCM_sfc_cVeg)
 real, dimension(:,:), allocatable :: vo_mu, vo_mv, vo_mt  ! map factors at U, V and mass points, with halo (RCM_plev_vortmen)
 real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i
@@ -156,6 +156,14 @@ real(8), dimension(:,:), allocatable :: acc_d, acc_d_i
 ! total is <field> + I_<field> * bucket (RCM_sfc_pr, prc, rad, evspsblpot)
 real(8) :: bucket_pr    ! mm (RAINC, RAINNC); default 1000
 real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...); default 1e9
+! WRF radiation time step, grid ini (radt of the run's namelist.input &physics, minutes; default
+! 0): calc_coszen gives the cosine of the solar zenith angle at the middle of WRF's last
+! radiation call before the output time (t - radt/2), as WRF's swddir/coszen (RCM_sfc_sund)
+real(8) :: radt
+! calc_coszen (shared_io_subs): WRF's solar geometry (radconst, calc_coszen of
+! module_radiation_driver.F) in double precision
+real(8) :: cz_t, cz_julian, cz_utc, cz_da, cz_eot, cz_sxlong, cz_declin, cz_hrang, cz_lat, cz_tloc
+integer :: cz_day, cz_y, cz_m, cz_d, cz_i, cz_j
 real, dimension(:,:), allocatable :: u_s, v_s, wind10, ust, t2, q2, uas, vas, ro, psf
 real, dimension(:,:), allocatable :: t2_i, q2_i, psf_i, wind10_i
 real, dimension(:,:), allocatable :: rainc, rainnc, i_rainc, i_rainnc, rainsh
@@ -257,7 +265,7 @@ namelist /cordex_config/ &
     wrfvar, vaid, height, pres, vunits, vunts, &
     lname, stname, cmethods, factor, &
     projection, pole_lat, pole_lon, truelat1, truelat2, stand_lon, cen_lat, &
-    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad
+    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad, radt
 
 namelist /global_metadata/ &
     conventions, activity_id, contact, cordex_domain, domain_name, &

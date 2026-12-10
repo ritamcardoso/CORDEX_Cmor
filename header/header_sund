@@ -1,4 +1,4 @@
-wrfvar = 'SWDDIR'       ! RCM_sfc_sund: direct normal irradiance = SWDDIR / COSZEN >= 120 W m-2; needs +:h:0:SWDDIR in iofields
+wrfvar = 'SWDDIR'       ! RCM_sfc_sund: direct normal irradiance = SWDDIR / cos z >= 120 W m-2 (cos z by calc_coszen, at least 0.01); needs +:h:0:SWDDIR in iofields
 vaid = 'sund'
 vunts = 's'
 lname = 'Daily Duration of Sunshine'

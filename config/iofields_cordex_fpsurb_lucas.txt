@@ -16,12 +16,12 @@
 +:h:0:ACSWDNB,ACSWUPB,ACLWDNB,ACLWUPB,ACSWDNBC,ACSWUPBC,ACLWDNBC,ACLWUPBC,ACSWDNT,ACSWUPT,ACLWUPT,ACSWUPTC,ACLWUPTC
 +:h:0:I_ACSWDNB,I_ACSWUPB,I_ACLWDNB,I_ACLWUPB,I_ACSWDNBC,I_ACSWUPBC,I_ACLWDNBC,I_ACLWUPBC,I_ACSWDNT,I_ACSWUPT,I_ACLWUPT,I_ACSWUPTC,I_ACLWUPTC
 # Direct and diffuse shortwave at the surface (W m-2, instantaneous): SWDDIR for rsdsdir
-# (ACSWDNBC is clear-sky, not direct) and sund (direct normal SWDDIR/COSZEN >= 120 W m-2),
+# (ACSWDNBC is clear-sky, not direct) and sund (direct normal SWDDIR/cos z >= 120 W m-2; cos z
+# is computed by CORDEX_Cmor, calc_coszen, as WRF does: COSZEN is not needed),
 # SWDDIF for rsdsdiff
 +:h:0:SWDDIR,SWDDIF
-# Roughness length: z0 (out2, CORDEX) and rough (lsm); cosine of the solar zenith angle (COSZEN,
-# on the stream by default) for sund (direct normal irradiance SWDDIR/COSZEN)
-+:h:0:ZNT,COSZEN
+# Roughness length: z0 (out2, CORDEX) and rough (lsm)
++:h:0:ZNT
 # Soil and runoff
 +:h:0:SMOIS,SH2O,TSLB,DZS,RUNSF,RUNSB
 # Grid, map factors and land use (fx: LANDUSEF, DZS read from the first wrfout file)
