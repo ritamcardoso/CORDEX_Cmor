@@ -1313,41 +1313,42 @@ end function hours_label
 !
 ! calc_coszen(y, m, d, h, cz): the cosine of the solar zenith angle at every grid point (lat,
 ! lon of the geo_em file), at h UTC of y-m-d minus radt/2 (the middle of WRF's last radiation
-! call before the output time; radt of the grid ini, minutes, default 0). The algorithm of WRF,
-! module_radiation_driver.F (WRF 4.5.1), in double precision:
-!   julian: day of the year from 0 (1 January 00 UTC) with the fraction of the day (WRF's
-!           grid%julian, currentDayOfYearReal - 1);
-!   radconst: declination = asin(sin(23.5 deg) sin(L)), the longitude of the sun from the
-!           vernal equinox L = 360/365 (julian - 80) deg (julian + 285 before day 80);
-!   calc_coszen: equation of time (Spencer 1971, as WRF, with da = 2 pi (julian - 1)/365),
-!           in minutes = 229.18 x (0.000075 + 0.001868 cos da - 0.032077 sin da
-!           - 0.014615 cos 2da - 0.04089 sin 2da); solar time = UTC + eot/60 + lon/15 (h),
-!           hour angle = 15 (solar time - 12) deg; cos z = sin lat sin decl + cos lat cos decl
-!           cos(hour angle), kept within [-1, 1].
+! call before the output time; radt of the grid ini, minutes, default 0), in double precision,
+! with Spencer's (1971) Fourier series for the declination and the equation of time
+! (also in Iqbal 1983):
+!   day angle  g = 2 pi (n - 1 + (UTC - 12)/24) / N   (n: day of the year from 1, UTC in
+!              hours, N = 365 or 366: the fraction of the day and the leap years, as NOAA's
+!              solar calculator; Spencer's g = 2 pi (n - 1)/365 is its value at 12 UTC)
+!   decl (rad) = 0.006918 - 0.399912 cos g + 0.070257 sin g - 0.006758 cos 2g
+!                + 0.000907 sin 2g - 0.002697 cos 3g + 0.00148 sin 3g
+!   eot (min)  = 229.18 (0.000075 + 0.001868 cos g - 0.032077 sin g - 0.014615 cos 2g
+!                - 0.040849 sin 2g)
+!   solar time = UTC + eot/60 + lon/15 (h), hour angle = 15 (solar time - 12) deg,
+!   cos z = sin lat sin decl + cos lat cos decl cos(hour angle), kept within [-1, 1].
+! (WRF itself, module_radiation_driver.F, uses a simpler declination, 23.5 deg obliquity and
+! a circular orbit, and 0.04089 for 0.040849: up to ~0.03 off in cos z.)
 subroutine calc_coszen(y, m, d, h, cz)
 integer, intent(in) :: y, m, d, h
 real(8), dimension(:,:), intent(out) :: cz
-real(8), parameter :: pi8 = 3.14159265358979323846d0, degrad8 = pi8/180.d0, dpd8 = 360.d0/365.d0
+real(8), parameter :: pi8 = 3.14159265358979323846d0, degrad8 = pi8/180.d0
 !
-! time (days since 1970-01-01) of the solar geometry, and its date
+! time (days since 1970-01-01) of the solar geometry, its date, day of the year, year length
 cz_t = dble(days_from_civil(y, m, d)) + (dble(h) - radt/120.d0)/24.d0
 cz_day = floor(cz_t)
 call civil_from_days(cz_day, cz_y, cz_m, cz_d)
 cz_utc = (cz_t - dble(cz_day))*24.d0                                        ! hours UTC
-cz_julian = dble(cz_day - days_from_civil(cz_y, 1, 1)) + cz_utc/24.d0       ! WRF julian
+cz_doy = cz_day - days_from_civil(cz_y, 1, 1) + 1                           ! day of the year, from 1
+cz_ndays = days_from_civil(cz_y + 1, 1, 1) - days_from_civil(cz_y, 1, 1)    ! 365 or 366
 !
-! radconst: declination
-if (cz_julian >= 80.d0) then
-  cz_sxlong = dpd8*(cz_julian - 80.d0)
-else
-  cz_sxlong = dpd8*(cz_julian + 285.d0)
-endif
-cz_declin = asin(sin(23.5d0*degrad8)*sin(cz_sxlong*degrad8))
+! Spencer (1971): day angle, declination, equation of time (minutes)
+cz_gam = 2.d0*pi8*(dble(cz_doy - 1) + (cz_utc - 12.d0)/24.d0)/dble(cz_ndays)
+cz_declin = 0.006918d0 - 0.399912d0*cos(cz_gam) + 0.070257d0*sin(cz_gam) &
+            - 0.006758d0*cos(2.d0*cz_gam) + 0.000907d0*sin(2.d0*cz_gam) &
+            - 0.002697d0*cos(3.d0*cz_gam) + 0.00148d0*sin(3.d0*cz_gam)
+cz_eot = 229.18d0*(0.000075d0 + 0.001868d0*cos(cz_gam) - 0.032077d0*sin(cz_gam) &
+                   - 0.014615d0*cos(2.d0*cz_gam) - 0.040849d0*sin(2.d0*cz_gam))
 !
-! calc_coszen: equation of time (minutes), hour angle, cos z
-cz_da = 2.d0*pi8*(cz_julian - 1.d0)/365.d0
-cz_eot = (0.000075d0 + 0.001868d0*cos(cz_da) - 0.032077d0*sin(cz_da) &
-          - 0.014615d0*cos(2.d0*cz_da) - 0.04089d0*sin(2.d0*cz_da))*229.18d0
+! hour angle and cos z at every grid point
 do cz_j = 1, nlat
   do cz_i = 1, nlon
     cz_tloc = cz_utc + cz_eot/60.d0 + dble(lon(cz_i,cz_j))/15.d0

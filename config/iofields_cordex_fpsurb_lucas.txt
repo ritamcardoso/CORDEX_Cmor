@@ -17,7 +17,7 @@
 +:h:0:I_ACSWDNB,I_ACSWUPB,I_ACLWDNB,I_ACLWUPB,I_ACSWDNBC,I_ACSWUPBC,I_ACLWDNBC,I_ACLWUPBC,I_ACSWDNT,I_ACSWUPT,I_ACLWUPT,I_ACSWUPTC,I_ACLWUPTC
 # Direct and diffuse shortwave at the surface (W m-2, instantaneous): SWDDIR for rsdsdir
 # (ACSWDNBC is clear-sky, not direct) and sund (direct normal SWDDIR/cos z >= 120 W m-2; cos z
-# is computed by CORDEX_Cmor, calc_coszen, as WRF does: COSZEN is not needed),
+# is computed by CORDEX_Cmor, calc_coszen, Spencer 1971: COSZEN is not needed),
 # SWDDIF for rsdsdiff
 +:h:0:SWDDIR,SWDDIF
 # Roughness length: z0 (out2, CORDEX) and rough (lsm)
