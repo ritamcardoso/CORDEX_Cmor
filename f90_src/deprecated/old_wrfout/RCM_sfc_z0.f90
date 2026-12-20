@@ -55,7 +55,7 @@ allocate(wind10(nlon,nlat))
 allocate(u_s(nlon,nlat))
 allocate(v_s(nlon,nlat))
 allocate(ust(nlon,nlat))
-allocate(wrfv2d(nlon, nlat))
+allocate(wrfv2D(nlon, nlat))
 
 it = 0
 do year = yeari, yearf,1
@@ -147,9 +147,9 @@ do year = yeari, yearf,1
 !
         wind10(:,:)=sqrt(u_s(:,:)**2+v_s(:,:)**2)
         where (ust > 0. .and. wind10 > 0.)
-          wrfv2d = 10./exp(0.4*wind10/ust)
+          wrfv2D = 10./exp(0.4*wind10/ust)
         elsewhere
-          wrfv2d = huge_val            ! no z0 from the formula (calm, or UST = 0)
+          wrfv2D = huge_val            ! no z0 from the formula (calm, or UST = 0)
         end where
 
         ish = ish + 1
@@ -158,8 +158,8 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        where (wrfv2d < huge_val)          ! 1e-6 m: z0 over sea is 1e-5 to 1e-3 m
-          outvar_h(:,:,issh) = real(nint(1.d6*wrfv2d, 8)/1.d6)
+        where (wrfv2D < huge_val)          ! 1e-6 m: z0 over sea is 1e-5 to 1e-3 m
+          outvar_h(:,:,issh) = real(nint(1.d6*wrfv2D, 8)/1.d6)
         elsewhere
           outvar_h(:,:,issh) = huge_val
         end where

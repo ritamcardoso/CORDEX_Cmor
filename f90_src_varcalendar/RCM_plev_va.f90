@@ -33,7 +33,7 @@ allocate(outvar_u(nlon, nlat), outvar_v(nlon, nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
 allocate(cosalp(nlon, nlat), sinalp(nlon, nlat))
 allocate(ua(nlon_u, nlat, nz), va(nlon, nlat_v, nz))
-allocate(wrfv3d_u(nlon, nlat, nz), wrfv3d_v(nlon, nlat, nz))
+allocate(wrfv3D_u(nlon, nlat, nz), wrfv3D_v(nlon, nlat, nz))
 
 it = 0
 
@@ -122,17 +122,17 @@ do vc_year = yeari, yearf
               v_unstag = (va(ix, iy, iz) + va(ix, iy+1, iz)) / 2.0
 
               ! Earth-relative Eastward Wind component (U)
-              wrfv3d_u(ix, iy, iz) = u_unstag * cosalp(ix, iy) - v_unstag * sinalp(ix, iy)
+              wrfv3D_u(ix, iy, iz) = u_unstag * cosalp(ix, iy) - v_unstag * sinalp(ix, iy)
 
               ! Earth-relative Northward Wind component (V)
-              wrfv3d_v(ix, iy, iz) = v_unstag * cosalp(ix, iy) + u_unstag * sinalp(ix, iy)
+              wrfv3D_v(ix, iy, iz) = v_unstag * cosalp(ix, iy) + u_unstag * sinalp(ix, iy)
             enddo
           enddo
         enddo
 
         ! u and v in log(p) on the pressure level
-        call plev_interp(wrfv3d_u, outvar_u)
-        call plev_interp(wrfv3d_v, outvar_v)
+        call plev_interp(wrfv3D_u, outvar_u)
+        call plev_interp(wrfv3D_v, outvar_v)
 
         issh = issh + 1
 

@@ -28,7 +28,7 @@ nhours = 24
 
 ! --- Main Processing Loops ---
 allocate(outvar_a(nlon, nlat))
-allocate(wrfv2d(nlon, nlat))
+allocate(wrfv2D(nlon, nlat))
 
 it = 0
 do vc_year = yeari, yearf
@@ -66,7 +66,7 @@ do vc_year = yeari, yearf
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
         
-        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -79,7 +79,7 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_a(:,:)=nint(10000.d0*wrfv2d(:,:))
+        outvar_a(:,:)=nint(10000.d0*wrfv2D(:,:))
 
         outvar_h(:,:,issh)=float(outvar_a(:,:))/100.d0
 

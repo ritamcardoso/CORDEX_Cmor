@@ -43,7 +43,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 
 it = 0
 !
@@ -106,7 +106,7 @@ do year = yeari, yearf,1
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status = nf90_get_var(ncid, varid, wrfv3d, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
+        status = nf90_get_var(ncid, varid, wrfv3D, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -116,7 +116,7 @@ do year = yeari, yearf,1
 !
 ! Compute variable
 !
-        wrfv3d=(wrfv3d+300.)*(press/pconst)**rcp
+        wrfv3D=(wrfv3D+300.)*(press/pconst)**rcp
 !
         if(presl >= 50000.)then
           call calc_plev
@@ -168,8 +168,8 @@ do isy=1,nlat
       endif
       if(press(isx,isy,iz) >= presl .and. press(isx,isy,iz+1) < presl)then
 
-        outvar(isx,isy)=wrfv3d(isx,isy,iz)+((log(press(isx,isy,iz))-log(presl))/   &
-            (log(press(isx,isy,iz))-log(press(isx,isy,iz+1))))*(wrfv3d(isx,isy,iz+1)-wrfv3d(isx,isy,iz))
+        outvar(isx,isy)=wrfv3D(isx,isy,iz)+((log(press(isx,isy,iz))-log(presl))/   &
+            (log(press(isx,isy,iz))-log(press(isx,isy,iz+1))))*(wrfv3D(isx,isy,iz+1)-wrfv3D(isx,isy,iz))
         exit p_loop
       endif
     enddo p_loop
@@ -191,8 +191,8 @@ do isy=1,nlat
     p_loop: do iz=nz-1,2,-1   ! iz-1 >= 1
       if(press(isx,isy,iz-1) >= presl .and. press(isx,isy,iz) < presl)then
 
-        outvar(isx,isy)=wrfv3d(isx,isy,iz-1)+((log(press(isx,isy,iz-1))-log(presl))/   &
-            (log(press(isx,isy,iz-1))-log(press(isx,isy,iz))))*(wrfv3d(isx,isy,iz)-wrfv3d(isx,isy,iz-1))
+        outvar(isx,isy)=wrfv3D(isx,isy,iz-1)+((log(press(isx,isy,iz-1))-log(presl))/   &
+            (log(press(isx,isy,iz-1))-log(press(isx,isy,iz))))*(wrfv3D(isx,isy,iz)-wrfv3D(isx,isy,iz-1))
         exit p_loop
       elseif(press(isx,isy,iz) > presl)then
 !        write(*,*)'p < plev',isx,isy,presl

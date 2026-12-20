@@ -60,7 +60,7 @@ do vc_year = yeari, yearf
                trim(pad_int(1 + (vc_tf - hours_since_ini(year, month, 1, 0)) / 24, 2))//'_00_00_00'
     infile = trim(filename)
 !
-    allocate(wrfv3d(nlon,nlat,vc_nd))
+    allocate(wrfv3D(nlon,nlat,vc_nd))
 
     status = nf90_open(infile, nf90_nowrite, ncid)
     call ncerror(status,'opening '//trim(infile))
@@ -70,7 +70,7 @@ do vc_year = yeari, yearf
     status=nf90_inq_varid(ncid,wrfvar,varid)
     call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-    status=nf90_get_var(ncid,varid,wrfv3d,(/xoffset,yoffset,vc_rec/),(/nlon,nlat,vc_nd/),(/1,1,1/))
+    status=nf90_get_var(ncid,varid,wrfv3D,(/xoffset,yoffset,vc_rec/),(/nlon,nlat,vc_nd/),(/1,1,1/))
     call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
     status=nf90_close(ncid)
@@ -83,10 +83,10 @@ do vc_year = yeari, yearf
       bdtime(1, issh) = ish - 1
       bdtime(2, issh) = ish
 
-      outvar_h(:,:,issh)=real(nint(xscale*wrfv3d(:,:,vc_kf), 8)/xscale)
+      outvar_h(:,:,issh)=real(nint(xscale*wrfv3D(:,:,vc_kf), 8)/xscale)
     enddo
 
-    deallocate(wrfv3d)
+    deallocate(wrfv3D)
     vc_k = vc_k + vc_nd
   enddo
 

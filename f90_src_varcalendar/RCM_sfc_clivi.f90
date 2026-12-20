@@ -30,7 +30,7 @@ allocate(outvar(nlon, nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
 allocate(p_iface(nlon,nlat,nzt))
 allocate(qi(nlon, nlat, nz), qs(nlon, nlat, nz))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 allocate(psf(nlon, nlat))
 
 it = 0
@@ -104,7 +104,7 @@ do vc_year = yeari, yearf
 !
 ! Compute atmosphere water content
 !
-        wrfv3d=qi+qs
+        wrfv3D=qi+qs
 !
         call calc_prw
 !
@@ -145,7 +145,7 @@ do ix=1,nlon
      do k=1,nz
        if(k < nz) p_iface(ix,iy,k+1) = 0.5 * (press(ix,iy,k) + press(ix,iy,k+1))
 
-       pwd_s=pwd_s+(wrfv3d(ix,iy,k)/(wrfv3d(ix,iy,k)+1))*(p_iface(ix,iy,k)-p_iface(ix,iy,k+1))
+       pwd_s=pwd_s+(wrfv3D(ix,iy,k)/(wrfv3D(ix,iy,k)+1))*(p_iface(ix,iy,k)-p_iface(ix,iy,k+1))
      enddo
      outvar(ix,iy)=pwd_s/g
 !

@@ -32,10 +32,10 @@ nhours = 24
 
 
 ! --- Main Processing Loops ---
-allocate(wrfv2d(nlon,nlat), i_wrfv2d(nlon,nlat))
+allocate(wrfv2D(nlon,nlat), i_wrfv2D(nlon,nlat))
 allocate(t2(nlon,nlat), q2(nlon,nlat), psf(nlon,nlat), wind10(nlon,nlat))
 allocate(t2_i(nlon,nlat), q2_i(nlon,nlat), psf_i(nlon,nlat), wind10_i(nlon,nlat))
-allocate(rn(nlon,nlat), rn_i(nlon,nlat), u_s(nlon,nlat), v_s(nlon,nlat))
+allocate(Rn(nlon,nlat), Rn_i(nlon,nlat), u_s(nlon,nlat), v_s(nlon,nlat))
 
 it = 0
 !
@@ -109,16 +109,16 @@ do vc_year = yeari, yearf
         wind10 = sqrt(u_s**2 + v_s**2)
 !
         ! accumulated net radiation (J m-2): SW down - SW up + LW down - LW up, with the buckets
-        rn = 0.d0
+        Rn = 0.d0
         do ir = 1, 4
 
-          fname=trim(rad_jm(ir))
+          fname=trim(rad_Jm(ir))
           wrfvar=trim(fname)
 
           status=nf90_inq_varid(ncid,wrfvar,varid)
           call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-          status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+          status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
           call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
           fname='I_'//trim(wrfvar)
@@ -127,10 +127,10 @@ do vc_year = yeari, yearf
           status=nf90_inq_varid(ncid,iwrfvar,varid)
           call ncerror(status,'getting var id '//trim(iwrfvar)//' in '//trim(infile))
 !
-          status=nf90_get_var(ncid,varid,i_wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+          status=nf90_get_var(ncid,varid,i_wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
           call ncerror(status,'reading '//trim(iwrfvar)//' from '//trim(infile))
 
-          rn = rn + rad_sign(ir) * (real(wrfv2d, 8) + real(i_wrfv2d, 8) * bucket_rad)
+          Rn = Rn + rad_sign(ir) * (real(wrfv2D, 8) + real(i_wrfv2D, 8) * bucket_rad)
         enddo
 !
         status=nf90_close(ncid)
@@ -175,7 +175,7 @@ t2_i = t2
 q2_i = q2 
 psf_i = psf
 wind10_i = wind10
-rn_i = rn
+Rn_i = Rn
 !
 end subroutine keep_previous
 !
@@ -208,24 +208,24 @@ subroutine calc_evspsblpot
 do ix=1,nlon
   do iy=1,nlat
     if (landmask(ix,iy) > 0.) then
-      t2_c   = 0.5 * (t2(ix,iy) + t2_i(ix,iy)) - 273.15                        ! degC
+      t2_C   = 0.5 * (t2(ix,iy) + t2_i(ix,iy)) - 273.15                        ! degC
       q2_m   = 0.5 * (q2(ix,iy) + q2_i(ix,iy))                                 ! kg kg-1
-      psf_kpa = 0.5 * (psf(ix,iy) + psf_i(ix,iy)) / 1000.                      ! kPa
+      psf_kPa = 0.5 * (psf(ix,iy) + psf_i(ix,iy)) / 1000.                      ! kPa
       wind2   = 0.748 * 0.5 * (wind10(ix,iy) + wind10_i(ix,iy))                ! m s-1 at 2 m
-      rn_mj   = real((rn(ix,iy) - rn_i(ix,iy)) * 1.d-6)                        ! MJ m-2 h-1
-      if (rn_mj > 0.) then
-        ghf = 0.1 * rn_mj
+      Rn_MJ   = real((Rn(ix,iy) - Rn_i(ix,iy)) * 1.d-6)                        ! MJ m-2 h-1
+      if (Rn_MJ > 0.) then
+        ghf = 0.1 * Rn_MJ
       else
-        ghf = 0.5 * rn_mj
+        ghf = 0.5 * Rn_MJ
       endif
       ! saturation vapour pressure and its slope: as hurs and cape (Wexler / ITS-90, enhancement factor)
-      call es_wexler_dt(real(t2_c, 8) + 273.15d0, 1000.d0 * real(psf_kpa, 8), es_pa, des_pa)
-      es_kpa = real(es_pa / 1000.d0)                                           ! kPa
-      vpres = q2_m * psf_kpa / (0.622 + 0.378 * q2_m)                          ! kPa
+      call es_wexler_dt(real(t2_C, 8) + 273.15d0, 1000.d0 * real(psf_kPa, 8), es_pa, des_pa)
+      es_kPa = real(es_pa / 1000.d0)                                           ! kPa
+      vpres = q2_m * psf_kPa / (0.622 + 0.378 * q2_m)                          ! kPa
       slope = real(des_pa / 1000.d0)                                           ! kPa degC-1
-      gam = 0.665e-3 * psf_kpa                                                 ! kPa degC-1
-      et0 = (0.408 * slope * (rn_mj - ghf) &
-               + gam * (37. / (t2_c + 273.)) * wind2 * (es_kpa - vpres)) &
+      gam = 0.665e-3 * psf_kPa                                                 ! kPa degC-1
+      et0 = (0.408 * slope * (Rn_MJ - ghf) &
+               + gam * (37. / (t2_C + 273.)) * wind2 * (es_kPa - vpres)) &
               / (slope + gam * (1. + 0.34 * wind2))                            ! mm h-1
       outvar_h(ix,iy,issh) = et0 / 3600.                                       ! kg m-2 s-1
     else

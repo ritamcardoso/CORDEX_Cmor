@@ -81,7 +81,7 @@ creationdate=cdate(1:len_trim(cdate))
 !
 ! Call the shared NetCDF writer from shared_io_subs
 !
-call write_netcdf_2d(outvar)
+call write_netcdf_2D(outvar)
 
 deallocate(outvar)
 

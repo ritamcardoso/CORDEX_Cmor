@@ -31,7 +31,7 @@ nhours = 24
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
 allocate(ph(nlon, nlat, nzt), phb(nlon, nlat, nzt), phi(nlon, nlat, nzt))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 
 it = 0
 !
@@ -102,12 +102,12 @@ do vc_year = yeari, yearf
         phi=(ph+phb)/g
 
         do iz=1,nz
-          wrfv3d(:,:,iz)=(phi(:,:,iz)+phi(:,:,iz+1))/2.
+          wrfv3D(:,:,iz)=(phi(:,:,iz)+phi(:,:,iz+1))/2.
         enddo
 
         ! levels bracketing presl at every point (map), then the log(p) interpolation
         call plev_map(press, presl)
-        call plev_interp(wrfv3d, outvar)
+        call plev_interp(wrfv3D, outvar)
 !
         issh = issh + 1
         bdtime(1, issh) = hours_since_ini(year, month, day, hour)

@@ -47,7 +47,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 allocate(psf(nlon, nlat))
 
 it = 0
@@ -139,7 +139,7 @@ do year = yeari, yearf,1
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status = nf90_get_var(ncid, varid, wrfv3d, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
+        status = nf90_get_var(ncid, varid, wrfv3D, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -228,7 +228,7 @@ do ix=1,nlon
     bf=0.
 !
     loop_k: do k=1,nz
-      b(k)=wrfv3d(ix,iy,k)
+      b(k)=wrfv3D(ix,iy,k)
       if(b(1) == 1.)then
         bf(k)=1.
         exit loop_k
@@ -288,7 +288,7 @@ do ix=1,nlon
     loop_k: do k=1,nz
       if(press(ix,iy,k) <= 44000.)then
         i=i+1
-        b(i)=wrfv3d(ix,iy,k)
+        b(i)=wrfv3D(ix,iy,k)
         if(b(1) == 1.)then
           bf(i)=1.
           exit loop_k
@@ -348,7 +348,7 @@ do ix=1,nlon
     loop_k: do k=1,nz
       if( 44000. < press(ix,iy,k) .and. press(ix,iy,k) <= 68000.)then
         i=i+1
-        b(i)=wrfv3d(ix,iy,k)
+        b(i)=wrfv3D(ix,iy,k)
         if(b(1) == 1.)then
           bf(i)=1.
           exit loop_k
@@ -411,7 +411,7 @@ do ix=1,nlon
     loop_k: do k=1,nz
       if(press(ix,iy,k) > 68000.)then
         i=i+1
-        b(i)=wrfv3d(ix,iy,k)
+        b(i)=wrfv3D(ix,iy,k)
         if(b(1) == 1.)then
           bf(i)=1.
           exit loop_k

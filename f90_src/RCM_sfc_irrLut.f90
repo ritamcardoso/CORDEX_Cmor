@@ -52,7 +52,7 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(wrfv2d(nlon,nlat))
+allocate(wrfv2D(nlon,nlat))
 allocate(lsm_a(nlon,nlat), lsm_b(nlon,nlat))
 allocate(outvar_dbl(nlon,nlat), outvar_dbl_i(nlon,nlat))
 
@@ -124,7 +124,7 @@ do year = yeari, yearf,1
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
         status=nf90_inq_varid(ncid,'IRMIVOL',varid)
@@ -139,7 +139,7 @@ do year = yeari, yearf,1
         status=nf90_get_var(ncid,varid,lsm_b,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading IRFIVOL from '//trim(infile))
 
-        outvar_dbl = real(wrfv2d,8) + real(lsm_a,8) + real(lsm_b,8)   ! accumulated irrigation water (mm), summed in double precision
+        outvar_dbl = real(wrfv2D,8) + real(lsm_a,8) + real(lsm_b,8)   ! accumulated irrigation water (mm), summed in double precision
 
         status = nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))

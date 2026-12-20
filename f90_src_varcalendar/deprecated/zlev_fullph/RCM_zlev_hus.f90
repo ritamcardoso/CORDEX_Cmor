@@ -30,7 +30,7 @@ nhours = 24
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat))
 allocate(zhgt(nlon, nlat, nz))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 allocate(hgt(nlon, nlat))
 
 it = 0
@@ -109,7 +109,7 @@ do vc_year = yeari, yearf
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status = nf90_get_var(ncid, varid, wrfv3d(:,:,zlev_k1:zlev_k2), (/xoffset, yoffset, zlev_k1/), (/nlon, nlat, zlev_nk/))
+        status = nf90_get_var(ncid, varid, wrfv3D(:,:,zlev_k1:zlev_k2), (/xoffset, yoffset, zlev_k1/), (/nlon, nlat, zlev_nk/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -118,7 +118,7 @@ do vc_year = yeari, yearf
 
         ! Calculate specific humidity from mixing ratio
 
-        wrfv3d(:,:,zlev_k1:zlev_k2)=wrfv3d(:,:,zlev_k1:zlev_k2)/(1.0+wrfv3d(:,:,zlev_k1:zlev_k2))
+        wrfv3D(:,:,zlev_k1:zlev_k2)=wrfv3D(:,:,zlev_k1:zlev_k2)/(1.0+wrfv3D(:,:,zlev_k1:zlev_k2))
 
 
         ! Interpolate to specific height 'heightl'
@@ -159,9 +159,9 @@ do isy = 1, nlat
     iz = zlev_k(isx, isy)      ! zlev_map: zhgt(iz) < heightl <= zhgt(iz+1); 0 = missing
     if (iz > 0) then
 
-        slope = (wrfv3d(isx, isy, iz+1) - wrfv3d(isx, isy, iz)) / &
+        slope = (wrfv3D(isx, isy, iz+1) - wrfv3D(isx, isy, iz)) / &
                 (zhgt(isx, isy, iz+1) - zhgt(isx, isy, iz))
-        outvar(isx, isy) = wrfv3d(isx, isy, iz) + (heightl - zhgt(isx, isy, iz)) * slope
+        outvar(isx, isy) = wrfv3D(isx, isy, iz) + (heightl - zhgt(isx, isy, iz)) * slope
 
     endif
   enddo

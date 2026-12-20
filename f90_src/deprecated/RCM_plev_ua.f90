@@ -47,7 +47,7 @@ allocate(outvar(nlon, nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
 allocate(cosalp(nlon,nlat), sinalp(nlon,nlat))
 allocate(ua(nlon_u,nlat,nz), va(nlon,nlat_v,nz))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 
 it = 0
 !
@@ -144,7 +144,7 @@ do year = yeari, yearf,1
 !
         do ix=1,nlon
           do iy=1,nlat
-            wrfv3d(ix,iy,:)=((ua(ix,iy,:)+ua(ix+1,iy,:))/2.)*cosalp(ix,iy)- &
+            wrfv3D(ix,iy,:)=((ua(ix,iy,:)+ua(ix+1,iy,:))/2.)*cosalp(ix,iy)- &
                            ((va(ix,iy,:)+va(ix,iy+1,:))/2.)*sinalp(ix,iy)              !u
 !            wrfv3D(ix,iy,:)=((va(ix,iy,:)+va(ix,iy+1,:))/2.)*cosalp(ix,iy)+ &
 !                           ((ua(ix,iy,:)+ua(ix+1,iy,:))/2.)*sinalp(ix,iy)              !v
@@ -201,8 +201,8 @@ do isy=1,nlat
       endif
       if(press(isx,isy,iz) >= presl .and. press(isx,isy,iz+1) < presl)then
 
-        outvar(isx,isy)=wrfv3d(isx,isy,iz)+((log(press(isx,isy,iz))-log(presl))/   &
-            (log(press(isx,isy,iz))-log(press(isx,isy,iz+1))))*(wrfv3d(isx,isy,iz+1)-wrfv3d(isx,isy,iz))
+        outvar(isx,isy)=wrfv3D(isx,isy,iz)+((log(press(isx,isy,iz))-log(presl))/   &
+            (log(press(isx,isy,iz))-log(press(isx,isy,iz+1))))*(wrfv3D(isx,isy,iz+1)-wrfv3D(isx,isy,iz))
         exit p_loop
       endif
     enddo p_loop
@@ -224,8 +224,8 @@ do isy=1,nlat
     p_loop: do iz=nz-1,2,-1   ! iz-1 >= 1
       if(press(isx,isy,iz-1) >= presl .and. press(isx,isy,iz) < presl)then
 
-        outvar(isx,isy)=wrfv3d(isx,isy,iz-1)+((log(press(isx,isy,iz-1))-log(presl))/   &
-            (log(press(isx,isy,iz-1))-log(press(isx,isy,iz))))*(wrfv3d(isx,isy,iz)-wrfv3d(isx,isy,iz-1))
+        outvar(isx,isy)=wrfv3D(isx,isy,iz-1)+((log(press(isx,isy,iz-1))-log(presl))/   &
+            (log(press(isx,isy,iz-1))-log(press(isx,isy,iz))))*(wrfv3D(isx,isy,iz)-wrfv3D(isx,isy,iz-1))
         exit p_loop
       elseif(press(isx,isy,iz) > presl)then
 !        write(*,*)'p < plev',isx,isy,presl

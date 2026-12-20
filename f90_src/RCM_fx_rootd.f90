@@ -87,7 +87,7 @@ ss = pad_int(values(7), 2)
 cdate = yyyy//'-'//mm//'-'//dd//'-T'//hh//':'//mn//':'//ss//'Z'
 creationdate = cdate(1:len_trim(cdate))
 
-call write_netcdf_2d(outvar)
+call write_netcdf_2D(outvar)
 
 end subroutine write_output
 !

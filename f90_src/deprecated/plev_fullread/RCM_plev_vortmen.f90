@@ -62,7 +62,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 !
 ! halo around the output window, from the full grid of the first wrfout file
 amonth = pad_int(imonth, 2)
@@ -190,7 +190,7 @@ do year = yeari, yearf,1
 !
         ! levels bracketing presl at every point (map), then the log(p) interpolation
         call plev_map(press, presl)
-        call plev_interp(wrfv3d, outvar)
+        call plev_interp(wrfv3D, outvar)
 !
         issh = issh + 1
         bdtime(1, issh) = hours_since_ini(year, month, day, hour)
@@ -238,7 +238,7 @@ do iz=1,nz
       vo_dvdx = 0.5 * (v(vo_ip,vo_j,iz)/vo_mv(vo_ip,vo_j) + v(vo_ip,vo_j+1,iz)/vo_mv(vo_ip,vo_j+1) &
                      - v(vo_im,vo_j,iz)/vo_mv(vo_im,vo_j) - v(vo_im,vo_j+1,iz)/vo_mv(vo_im,vo_j+1)) &
                 / (real(vo_ip - vo_im) * vo_dx)
-      wrfv3d(ix,iy,iz) = vo_mt(vo_i,vo_j)**2 * (vo_dvdx - vo_dudy)
+      wrfv3D(ix,iy,iz) = vo_mt(vo_i,vo_j)**2 * (vo_dvdx - vo_dudy)
     enddo
   enddo
 enddo

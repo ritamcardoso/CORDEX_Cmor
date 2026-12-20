@@ -57,7 +57,7 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(wrfv2d(nlon, nlat))
+allocate(wrfv2D(nlon, nlat))
 
 it = 0
 do year = yeari, yearf,1
@@ -109,7 +109,7 @@ do year = yeari, yearf,1
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
         
-        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -124,7 +124,7 @@ do year = yeari, yearf,1
 
         ! urban cells only (ub_keep); rounded to 0.01 K
         where (ub_keep)
-          outvar_h(:,:,issh) = real(nint(100.d0*wrfv2d, 8))/100.
+          outvar_h(:,:,issh) = real(nint(100.d0*wrfv2D, 8))/100.
         elsewhere
           outvar_h(:,:,issh) = huge_val
         endwhere

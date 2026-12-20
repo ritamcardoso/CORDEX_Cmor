@@ -26,7 +26,7 @@ nhours = 24
 
 
 ! --- Main Processing Loops ---
-allocate(wrfv2d(nlon,nlat))
+allocate(wrfv2D(nlon,nlat))
 allocate(runsf(nlon,nlat), outvar_i(nlon,nlat))
 
 it = 0
@@ -78,7 +78,7 @@ do vc_year = yeari, yearf
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
         status=nf90_close(ncid)
@@ -89,7 +89,7 @@ do vc_year = yeari, yearf
         if(it == 0)then
           it=it+1
 !
-          outvar_i=wrfv2d+runsf
+          outvar_i=wrfv2D+runsf
 
           cycle loop_h
         endif
@@ -100,10 +100,10 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        outvar_h(:,:,issh)=((wrfv2d(:,:)+runsf(:,:))+outvar_i(:,:))/2.
+        outvar_h(:,:,issh)=((wrfv2D(:,:)+runsf(:,:))+outvar_i(:,:))/2.
         where (landmask <= 0.) outvar_h(:,:,issh) = huge_val   ! area: mean where land: missing at sea (LANDMASK = 0)
 !
-        outvar_i=wrfv2d+runsf        
+        outvar_i=wrfv2D+runsf        
 !
       enddo loop_h    ! end of the files of the chunk
 

@@ -58,7 +58,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(outvar(nlon,nlat))
 allocate(outvar_i(nlon,nlat))
-allocate(wrfv2d(nlon,nlat))
+allocate(wrfv2D(nlon,nlat))
 allocate(czen(nlon,nlat))
 !
 it = 0
@@ -129,7 +129,7 @@ do year = yeari, yearf,1
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
 ! direct normal irradiance (W m-2): SWDDIR / COSZEN (COSZEN at least 0.01, NOAA Solar Calculator,
@@ -137,9 +137,9 @@ do year = yeari, yearf,1
         call set_radt(ncid, infile)
         call calc_coszen(year, month, day, hour, czen)
         where (czen > 0.d0)
-          wrfv2d = real(dble(wrfv2d) / max(czen, 0.01d0))
+          wrfv2D = real(dble(wrfv2D) / max(czen, 0.01d0))
         elsewhere
-          wrfv2d = 0.
+          wrfv2D = 0.
         end where
 !
         status=nf90_close(ncid)
@@ -150,7 +150,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          outvar_i=wrfv2d
+          outvar_i=wrfv2D
 
           cycle loop_h
         endif
@@ -165,7 +165,7 @@ do year = yeari, yearf,1
 !
         outvar_h(:,:,issh)=outvar(:,:)
 !
-        outvar_i=wrfv2d
+        outvar_i=wrfv2D
 
       enddo loop_h    ! end hour
 !
@@ -191,12 +191,12 @@ subroutine calc_sund
 !
 do iy=1,nlat
   do ix=1,nlon
-    if(wrfv2d(ix,iy) >= 120. .and. outvar_i(ix,iy) >= 120.)then
+    if(wrfv2D(ix,iy) >= 120. .and. outvar_i(ix,iy) >= 120.)then
       outvar(ix,iy)=3600.
-    elseif(wrfv2d(ix,iy) < 120. .and. outvar_i(ix,iy) < 120.)then
+    elseif(wrfv2D(ix,iy) < 120. .and. outvar_i(ix,iy) < 120.)then
       outvar(ix,iy)=0.
     else
-      slope=(wrfv2d(ix,iy)-outvar_i(ix,iy))/3600.
+      slope=(wrfv2D(ix,iy)-outvar_i(ix,iy))/3600.
       if( slope > 0 ) then
         outvar(ix,iy)=3600.-(120. - outvar_i(ix,iy)) / slope
       elseif( slope < 0 ) then

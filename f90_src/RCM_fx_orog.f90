@@ -13,7 +13,7 @@ call init_cordex_environment
 
 call read_geog
 
-allocate(wrfv2d(nlon,nlat))
+allocate(wrfv2D(nlon,nlat))
 allocate(outvar(nlon,nlat))
 
 ! Re-open the geog file to read the relevant variable
@@ -26,13 +26,13 @@ call ncerror(status, 'opening ' // trim(geofile))
 status=nf90_inq_varid(ncid,wrfvar,varid)
 call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(geofile))
 !
-status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
 call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(geofile))
 !
 status=nf90_close(ncid)
 call ncerror(status,'closing '//trim(geofile))
 !
-outvar(:,:)=wrfv2d(:,:)
+outvar(:,:)=wrfv2D(:,:)
 
 call write_output
 
@@ -75,7 +75,7 @@ creationdate=cdate(1:len_trim(cdate))
 !
 ! Call the shared NetCDF writer from shared_io_subs
 !
-call write_netcdf_2d(outvar)
+call write_netcdf_2D(outvar)
 
 deallocate(outvar)
 

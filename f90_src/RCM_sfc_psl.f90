@@ -43,7 +43,7 @@ if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat))
-allocate(wrfv2d(nlon, nlat))
+allocate(wrfv2D(nlon, nlat))
 allocate(p(nlon,nlat,1))
 allocate(pb(nlon,nlat,1))
 allocate(t(nlon,nlat,1))
@@ -138,7 +138,7 @@ do year = yeari, yearf,1
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
         status=nf90_close(ncid)
@@ -146,7 +146,7 @@ do year = yeari, yearf,1
 !
 ! Compute variable
 !
-        psf(:,:)=wrfv2d(:,:)
+        psf(:,:)=wrfv2D(:,:)
 !
         call calcslptwo
 
@@ -215,7 +215,7 @@ do j = 1,nlon
 
       !(1) compute t_surf according to eq (1)
       !t_surf = t_l + gamma*(Rd/g)*(psf/pres-1.0)*t_l
-      t_surf = t_l(j,k) + gamma * (rd/g) * ( psf(j,k)/pres_s(j,k) - 1.0 ) * t_l(j,k)
+      t_surf = t_l(j,k) + gamma * (Rd/g) * ( psf(j,k)/pres_s(j,k) - 1.0 ) * t_l(j,k)
 
       !(2) compute t_0=t_surf+gamma*phi_s/g
       t_0 = t_surf + gamma * phi_s(j,k) / g
@@ -247,7 +247,7 @@ do j = 1,nlon
       !x=gamma_mod*phi_s/(g*t_surf)
       !slp=psf*exp(phi_s/(r_d*t_surf)*(1-x/2.+x*x/3.))
       x = gamma_mod * phi_s(j,k) / ( g * t_surf )
-      outvar(j,k) = psf(j,k) * exp( phi_s(j,k) / (rd * t_surf ) * (1.0 - x/2. + x*x/3.) )
+      outvar(j,k) = psf(j,k) * exp( phi_s(j,k) / (Rd * t_surf ) * (1.0 - x/2. + x*x/3.) )
       !done.
     endif
   enddo

@@ -49,7 +49,7 @@ allocate(outvar(nlon, nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
 allocate(cosalp(nlon,nlat), sinalp(nlon,nlat))
 allocate(ua(nlon_u,nlat,nz), va(nlon,nlat_v,nz))
-allocate(wrfv3d(nlon, nlat, nz))
+allocate(wrfv3D(nlon, nlat, nz))
 
 it = 0
 !
@@ -150,14 +150,14 @@ do year = yeari, yearf,1
 !
         do ix=1,nlon
           do iy=1,nlat
-            wrfv3d(ix,iy,plev_k1:plev_k2)=((ua(ix,iy,plev_k1:plev_k2)+ua(ix+1,iy,plev_k1:plev_k2))/2.)*cosalp(ix,iy)- &
+            wrfv3D(ix,iy,plev_k1:plev_k2)=((ua(ix,iy,plev_k1:plev_k2)+ua(ix+1,iy,plev_k1:plev_k2))/2.)*cosalp(ix,iy)- &
                            ((va(ix,iy,plev_k1:plev_k2)+va(ix,iy+1,plev_k1:plev_k2))/2.)*sinalp(ix,iy)              !u
 !            wrfv3D(ix,iy,:)=((va(ix,iy,:)+va(ix,iy+1,:))/2.)*cosalp(ix,iy)+ &
 !                           ((ua(ix,iy,:)+ua(ix+1,iy,:))/2.)*sinalp(ix,iy)              !v
           enddo
         enddo
 !
-        call plev_interp(wrfv3d, outvar)
+        call plev_interp(wrfv3D, outvar)
 !
         issh = issh + 1
         bdtime(1, issh) = hours_since_ini(year, month, day, hour)

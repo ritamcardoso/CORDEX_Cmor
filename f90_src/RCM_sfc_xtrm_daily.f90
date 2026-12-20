@@ -47,7 +47,7 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(wrfv2d(nlon,nlat))
+allocate(wrfv2D(nlon,nlat))
 allocate(outvar_a(nlon,nlat))
 
 it = 0
@@ -108,7 +108,7 @@ do year = yeari, yearf,1
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
         status=nf90_close(ncid)
@@ -128,7 +128,7 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh)=real(nint(xscale*wrfv2d(:,:), 8)/xscale)
+        outvar_h(:,:,issh)=real(nint(xscale*wrfv2D(:,:), 8)/xscale)
 !
     enddo  loop_d     ! end day
   enddo               ! end month

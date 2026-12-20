@@ -10,7 +10,7 @@ integer, parameter :: tmonths = 12
 ! --- Physical & Environmental Constants ---
 real, parameter :: earth_radius      = 6370000.0     ! WRF sphere radius (m)
 real, parameter :: epsilon           = 0.6220         
-real, parameter :: rd                = 287.04
+real, parameter :: Rd                = 287.04
 real, parameter :: g                 = 9.81
 real, parameter :: gamma             = 0.0065
 real, parameter :: pconst            = 1.0e5
@@ -33,7 +33,7 @@ integer, dimension(nseason)            :: sedays2_var  ! Renamed slightly to avo
 character(len=3), dimension(nseason), parameter :: snames = ['Win','Spr','Sum','Aut']
 character(len=3), dimension(tmonths), parameter :: aname  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
-character(len=8), dimension(4), parameter :: rad_jm = ['ACSWDNB ', 'ACSWUPB ', 'ACLWDNB ', 'ACLWUPB ']
+character(len=8), dimension(4), parameter :: rad_Jm = ['ACSWDNB ', 'ACSWUPB ', 'ACLWDNB ', 'ACLWUPB ']
 real, dimension(4), parameter :: rad_sign = [1., -1., 1., -1.]
 
 ! =====================================================================
@@ -111,7 +111,7 @@ integer, dimension(:,:), allocatable :: bdtime, outvar_a
 ! Real Scalars 
 real :: tv, tc, slope
 real(8) :: xscale    ! RCM_sfc_xtrm*: values written rounded to 1/xscale (1e-4; 1e-8 for rates in kg m-2 s-1)
-real :: t2_c, q2_m, psf_kpa, wind2, rn_mj, ghf, vpres, es_kpa, gam, et0   ! RCM_sfc_evspsblpot (slope above)
+real :: t2_C, q2_m, psf_kPa, wind2, Rn_MJ, ghf, vpres, es_kPa, gam, et0   ! RCM_sfc_evspsblpot (slope above)
 real(kind=8) :: es_pa, des_pa                                            ! RCM_sfc_evspsblpot: es (Pa) and d es / dT (Pa K-1), es_wexler_dt
 real :: dx_geo, dy_geo                                                      ! RCM_fx_areacella
 real :: vo_dx, vo_dy, vo_dudy, vo_dvdx                                     ! RCM_plev_vortmen: grid spacing (m), derivatives
@@ -146,7 +146,7 @@ real, dimension(:,:), allocatable :: msftx, msfty     ! map scale factors (RCM_f
 real(8), dimension(:,:), allocatable :: czen          ! RCM_sfc_sund: cosine of the solar zenith angle (calc_coszen)
 real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D fields (RCM_sfc_interception, RCM_sfc_cVeg)
 real, dimension(:,:), allocatable :: vo_mu, vo_mv, vo_mt  ! map factors at U, V and mass points, with halo (RCM_plev_vortmen)
-real, dimension(:,:), allocatable :: wrfv2d, i_wrfv2d, outvar, outvar_i
+real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i
 ! accumulated total since the start (WRF accumulation + bucket count x bucket size) and the
 ! previous hour's, in double precision (RCM_sfc_rad, RCM_sfc_pr, RCM_sfc_prc, RCM_sfc_irrLut): in single
 ! precision the total keeps ~7 digits, so the hourly difference loses resolution as it grows
@@ -174,10 +174,10 @@ real, dimension(:,:), allocatable :: outvar_u, outvar_v
 real, dimension(:,:), allocatable :: t_l, pres_s, phi_s  
 real, dimension(:,:), allocatable :: mr, mr_sat, e_sfc, esat
 
-real(kind=8), dimension(:,:), allocatable :: rn, rn_i
+real(kind=8), dimension(:,:), allocatable :: Rn, Rn_i
 
 ! Real 3D Allocatable Arrays
-real, dimension(:,:,:), allocatable :: outvar_h, wrfv3d
+real, dimension(:,:,:), allocatable :: outvar_h, wrfv3D
 real, dimension(:,:,:), allocatable :: cin_h, li_h, lcl_h   ! RCM_sfc_cape (cape in outvar_h)
 real, dimension(:,:,:), allocatable :: outvar_n, outvar_n_i  ! one time step of several variables (RCM_sfc_wpth, RCM_sfc_clouds)
 real, dimension(:,:,:), allocatable :: outvar_r          ! resample_time: the output at the step of outstep
@@ -213,7 +213,7 @@ real, dimension(:,:,:), allocatable :: p, pb, press, p_iface, phb, ph, phi, zhgt
 real, dimension(:,:,:), allocatable :: qv,qc, qi, qr, qs, smois, tke
 real, dimension(:,:,:), allocatable :: outvar_3, outvar_6, outvar_d, outvar_m, outvar_d_max
 real, dimension(:,:,:), allocatable :: outvar_h_u, outvar_h_v
-real, dimension(:,:,:), allocatable :: wrfv3d_u, wrfv3d_v
+real, dimension(:,:,:), allocatable :: wrfv3D_u, wrfv3D_v
 
 ! Real 4D Allocatable Arrays
 real, dimension(:,:,:,:), allocatable :: outvar_h_4d  
