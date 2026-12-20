@@ -181,7 +181,7 @@ do ix=1,nlon
     vas(ix,iy)=(v_s(ix,iy)*cosalp(ix,iy))+(u_s(ix,iy)*sinalp(ix,iy))
     wind10(ix,iy)=sqrt(u_s(ix,iy)**2+v_s(ix,iy)**2)
 !
-    ro(ix,iy)=(psf(ix,iy)/(Rd*t2(ix,iy)))*(1-((q2(ix,iy)*(1-epsilon))/(epsilon+q2(ix,iy))))
+    ro(ix,iy)=(psf(ix,iy)/(rd*t2(ix,iy)))*(1-((q2(ix,iy)*(1-epsilon))/(epsilon+q2(ix,iy))))
 !
     outvar(ix,iy)=ro(ix,iy)*(ust(ix,iy)**2./wind10(ix,iy))*vas(ix,iy)
 !

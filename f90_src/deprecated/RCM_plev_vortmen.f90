@@ -60,7 +60,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
-allocate(wrfv3D(nlon, nlat, nz))
+allocate(wrfv3d(nlon, nlat, nz))
 !
 ! halo around the output window, from the full grid of the first wrfout file
 amonth = pad_int(imonth, 2)
@@ -238,7 +238,7 @@ do iz=1,nz
       vo_dvdx = 0.5 * (v(vo_ip,vo_j,iz)/vo_mv(vo_ip,vo_j) + v(vo_ip,vo_j+1,iz)/vo_mv(vo_ip,vo_j+1) &
                      - v(vo_im,vo_j,iz)/vo_mv(vo_im,vo_j) - v(vo_im,vo_j+1,iz)/vo_mv(vo_im,vo_j+1)) &
                 / (real(vo_ip - vo_im) * vo_dx)
-      wrfv3D(ix,iy,iz) = vo_mt(vo_i,vo_j)**2 * (vo_dvdx - vo_dudy)
+      wrfv3d(ix,iy,iz) = vo_mt(vo_i,vo_j)**2 * (vo_dvdx - vo_dudy)
     enddo
   enddo
 enddo
@@ -262,8 +262,8 @@ do isy=1,nlat
       endif
       if(press(isx,isy,iz) >= presl .and. press(isx,isy,iz+1) < presl)then
 
-        outvar(isx,isy)=wrfv3D(isx,isy,iz)+((log(press(isx,isy,iz))-log(presl))/   &
-            (log(press(isx,isy,iz))-log(press(isx,isy,iz+1))))*(wrfv3D(isx,isy,iz+1)-wrfv3D(isx,isy,iz))
+        outvar(isx,isy)=wrfv3d(isx,isy,iz)+((log(press(isx,isy,iz))-log(presl))/   &
+            (log(press(isx,isy,iz))-log(press(isx,isy,iz+1))))*(wrfv3d(isx,isy,iz+1)-wrfv3d(isx,isy,iz))
         exit p_loop
       endif
     enddo p_loop
@@ -285,8 +285,8 @@ do isy=1,nlat
     p_loop: do iz=nz-1,2,-1   ! iz-1 >= 1 (as the other RCM_plev programs)
       if(press(isx,isy,iz-1) >= presl .and. press(isx,isy,iz) < presl)then
 
-        outvar(isx,isy)=wrfv3D(isx,isy,iz-1)+((log(press(isx,isy,iz-1))-log(presl))/   &
-            (log(press(isx,isy,iz-1))-log(press(isx,isy,iz))))*(wrfv3D(isx,isy,iz)-wrfv3D(isx,isy,iz-1))
+        outvar(isx,isy)=wrfv3d(isx,isy,iz-1)+((log(press(isx,isy,iz-1))-log(presl))/   &
+            (log(press(isx,isy,iz-1))-log(press(isx,isy,iz))))*(wrfv3d(isx,isy,iz)-wrfv3d(isx,isy,iz-1))
         exit p_loop
       elseif(press(isx,isy,iz) > presl)then
 !        write(*,*)'p < plev',isx,isy,presl

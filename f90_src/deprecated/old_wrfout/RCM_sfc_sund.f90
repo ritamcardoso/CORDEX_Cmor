@@ -52,7 +52,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(outvar(nlon,nlat))
 allocate(outvar_i(nlon,nlat))
-allocate(wrfv2D(nlon,nlat))
+allocate(wrfv2d(nlon,nlat))
 !
 it = 0
 yearf=yeari+1
@@ -122,7 +122,7 @@ do year = yeari, yearf,1
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
         status=nf90_close(ncid)
@@ -133,7 +133,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          outvar_i=wrfv2D
+          outvar_i=wrfv2d
 
           cycle loop_h
         endif
@@ -148,7 +148,7 @@ do year = yeari, yearf,1
 !
         outvar_h(:,:,issh)=outvar(:,:)
 !
-        outvar_i=wrfv2D
+        outvar_i=wrfv2d
 
       enddo loop_h    ! end hour
 !
@@ -174,12 +174,12 @@ subroutine calc_sund
 !
 do iy=1,nlat
   do ix=1,nlon
-    if(wrfv2D(ix,iy) >= 120. .and. outvar_i(ix,iy) >= 120.)then
+    if(wrfv2d(ix,iy) >= 120. .and. outvar_i(ix,iy) >= 120.)then
       outvar(ix,iy)=3600.
-    elseif(wrfv2D(ix,iy) < 120. .and. outvar_i(ix,iy) < 120.)then
+    elseif(wrfv2d(ix,iy) < 120. .and. outvar_i(ix,iy) < 120.)then
       outvar(ix,iy)=0.
     else
-      slope=(wrfv2D(ix,iy)-outvar_i(ix,iy))/3600.
+      slope=(wrfv2d(ix,iy)-outvar_i(ix,iy))/3600.
       if( slope > 0 ) then
         outvar(ix,iy)=3600.-(120. - outvar_i(ix,iy)) / slope
       elseif( slope < 0 ) then

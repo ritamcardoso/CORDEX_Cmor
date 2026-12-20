@@ -30,7 +30,7 @@ nhours = 24
 allocate(outvar_a(nlon, nlat))
 allocate(u_s(nlon,nlat))
 allocate(v_s(nlon,nlat))
-allocate(wrfv2D(nlon, nlat))
+allocate(wrfv2d(nlon, nlat))
 
 it = 0
 do vc_year = yeari, yearf
@@ -81,7 +81,7 @@ do vc_year = yeari, yearf
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
-        wrfv2D(:,:)=sqrt(u_s(:,:)**2+v_s(:,:)**2)
+        wrfv2d(:,:)=sqrt(u_s(:,:)**2+v_s(:,:)**2)
 !
         ish = ish + 1
         issh = issh + 1
@@ -89,7 +89,7 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_a(:,:)=nint(100.d0*wrfv2D(:,:))
+        outvar_a(:,:)=nint(100.d0*wrfv2d(:,:))
 
         outvar_h(:,:,issh)=float(outvar_a(:,:))/100.d0
 

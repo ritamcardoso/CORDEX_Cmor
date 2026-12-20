@@ -30,8 +30,8 @@ nhours = 24
 allocate(outvar_dbl(nlon,nlat))
 allocate(outvar_dbl_i(nlon,nlat))
 allocate(outvar_a(nlon,nlat))
-allocate(wrfv2D(nlon,nlat))
-allocate(i_wrfv2D(nlon,nlat))
+allocate(wrfv2d(nlon,nlat))
+allocate(i_wrfv2d(nlon,nlat))
 !
 fname='I_'//trim(wrfvar)
 iwrfvar=trim(fname)
@@ -80,13 +80,13 @@ do vc_year = yeari, yearf
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
         status=nf90_inq_varid(ncid,iwrfvar,varid)
         call ncerror(status,'getting var id '//trim(iwrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,i_wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,i_wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(iwrfvar)//' from '//trim(infile))
 !
         status=nf90_close(ncid)
@@ -128,7 +128,7 @@ subroutine calc_rad
 !
 do ix=1,nlon
   do iy=1,nlat
-    outvar_dbl(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*bucket_rad
+    outvar_dbl(ix,iy)=real(wrfv2d(ix,iy),8)+real(i_wrfv2d(ix,iy),8)*bucket_rad
   enddo
 enddo
 !

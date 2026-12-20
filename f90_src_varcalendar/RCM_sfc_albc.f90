@@ -37,7 +37,7 @@ nhours = 24
 
 
 ! --- Main Processing Loops ---
-allocate(wrfv2D(nlon, nlat), lsm_a(nlon, nlat))
+allocate(wrfv2d(nlon, nlat), lsm_a(nlon, nlat))
 
 it = 0
 do vc_year = yeari, yearf
@@ -75,7 +75,7 @@ do vc_year = yeari, yearf
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -93,7 +93,7 @@ do vc_year = yeari, yearf
         where (landmask < 0.5)
           outvar_h(:,:,issh) = huge_val
         elsewhere
-          outvar_h(:,:,issh) = real(nint(1.d4 * 0.01 * lsm_a * wrfv2D, 8)) / 1.e4
+          outvar_h(:,:,issh) = real(nint(1.d4 * 0.01 * lsm_a * wrfv2d, 8)) / 1.e4
         endwhere
 
       enddo loop_h    ! end of the files of the chunk

@@ -34,7 +34,7 @@ nhours = 24
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
-allocate(wrfv3D(nlon, nlat, nz))
+allocate(wrfv3d(nlon, nlat, nz))
 allocate(w(nlon, nlat, nz+1))       ! W on the staggered levels
 
 it = 0
@@ -91,7 +91,7 @@ do vc_year = yeari, yearf
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         ! destagger: mean of the faces below and above each mass level
-        wrfv3D = 0.5 * (w(:,:,1:nz) + w(:,:,2:nz+1))
+        wrfv3d = 0.5 * (w(:,:,1:nz) + w(:,:,2:nz+1))
 
         status = nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
@@ -102,7 +102,7 @@ do vc_year = yeari, yearf
 !
         ! levels bracketing presl at every point (map), then the log(p) interpolation
         call plev_map(press, presl)
-        call plev_interp(wrfv3D, outvar)
+        call plev_interp(wrfv3d, outvar)
 !
         issh = issh + 1
         bdtime(1, issh) = hours_since_ini(year, month, day, hour)

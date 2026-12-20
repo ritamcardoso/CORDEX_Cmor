@@ -49,7 +49,7 @@ nhours = 24
 
 
 ! --- Main Processing Loops ---
-allocate(wrfv2D(nlon, nlat))
+allocate(wrfv2d(nlon, nlat))
 
 it = 0
 do vc_year = yeari, yearf
@@ -80,7 +80,7 @@ do vc_year = yeari, yearf
   loop_h: do vc_ifl = 1, vc_nfiles
     call set_time_step(vc_ifl)
 
-        call landuse_field(infile, wrfv2D)
+        call landuse_field(infile, wrfv2d)
 
 
         ish = ish + 1
@@ -89,7 +89,7 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh) = wrfv2D
+        outvar_h(:,:,issh) = wrfv2d
 
       enddo loop_h    ! end of the files of the chunk
 

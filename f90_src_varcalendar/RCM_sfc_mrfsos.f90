@@ -28,7 +28,7 @@ nhours = 24
 
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat))
-allocate(wrfv3D(nlon, nlat, nsoil))
+allocate(wrfv3d(nlon, nlat, nsoil))
 allocate(smois(nlon, nlat, nsoil))
 
 it = 0
@@ -74,7 +74,7 @@ do vc_year = yeari, yearf
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv3D,(/xoffset,yoffset,1/),(/nlon,nlat,nsoil/),(/1,1,1/))
+        status=nf90_get_var(ncid,varid,wrfv3d,(/xoffset,yoffset,1/),(/nlon,nlat,nsoil/),(/1,1,1/))
 
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
@@ -83,7 +83,7 @@ do vc_year = yeari, yearf
 !
 ! Compute variable
 !
-        wrfv3D=smois-WRFv3D
+        wrfv3d=smois-wrfv3d
 
         call calc_mrfsos
 
@@ -115,7 +115,7 @@ real, dimension(nlon,nlat) :: temp
 do ix=1,nlon
   do iy=1,nlat
 !
-    temp(ix,iy)=((0.1*wrfv3D(ix,iy,1)))*1000.
+    temp(ix,iy)=((0.1*wrfv3d(ix,iy,1)))*1000.
 !
     outvar(ix,iy)=temp(ix,iy)*landmask(ix,iy)
 !

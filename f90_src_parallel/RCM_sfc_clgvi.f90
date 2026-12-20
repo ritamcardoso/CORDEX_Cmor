@@ -48,7 +48,7 @@ if (ihour > 0) ish = ish + ihour - 1
 allocate(outvar(nlon, nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
 allocate(p_iface(nlon, nlat, nzt))
-allocate(wrfv3D(nlon, nlat, nz))
+allocate(wrfv3d(nlon, nlat, nz))
 allocate(psf(nlon, nlat))
 
 it = 0
@@ -123,7 +123,7 @@ do year = yeari, yearf,1
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status = nf90_get_var(ncid, varid, wrfv3D, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
+        status = nf90_get_var(ncid, varid, wrfv3d, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -178,7 +178,7 @@ do ix=1,nlon
      do k=1,nz
        if(k < nz) p_iface(ix,iy,k+1) = 0.5 * (press(ix,iy,k) + press(ix,iy,k+1))
 
-       pwd_s=pwd_s+(wrfv3D(ix,iy,k)/(wrfv3D(ix,iy,k)+1))*(p_iface(ix,iy,k)-p_iface(ix,iy,k+1))
+       pwd_s=pwd_s+(wrfv3d(ix,iy,k)/(wrfv3d(ix,iy,k)+1))*(p_iface(ix,iy,k)-p_iface(ix,iy,k+1))
      enddo
      outvar(ix,iy)=pwd_s/g
 !

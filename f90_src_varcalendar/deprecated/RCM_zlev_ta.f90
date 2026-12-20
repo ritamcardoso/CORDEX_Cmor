@@ -29,7 +29,7 @@ nhours = 24
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat))
 allocate(zhgt(nlon, nlat, nz))
-allocate(wrfv3D(nlon, nlat, nz))
+allocate(wrfv3d(nlon, nlat, nz))
 allocate(hgt(nlon, nlat))
 
 it = 0
@@ -124,7 +124,7 @@ do vc_year = yeari, yearf
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status = nf90_get_var(ncid, varid, wrfv3D, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
+        status = nf90_get_var(ncid, varid, wrfv3d, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -132,7 +132,7 @@ do vc_year = yeari, yearf
 
         ! Convert to Potential Temperature
 
-        wrfv3D = (wrfv3D + 300.) * (press / pconst)**rcp
+        wrfv3d = (wrfv3d + 300.) * (press / pconst)**rcp
 
         deallocate(press)
 
@@ -176,9 +176,9 @@ do isy = 1, nlat
 
       if (zhgt(isx, isy, iz+1) >= heightl .and. zhgt(isx, isy, iz) < heightl) then
 
-        slope = (wrfv3D(isx, isy, iz+1) - wrfv3D(isx, isy, iz)) / &
+        slope = (wrfv3d(isx, isy, iz+1) - wrfv3d(isx, isy, iz)) / &
                 (zhgt(isx, isy, iz+1) - zhgt(isx, isy, iz))
-        outvar(isx, isy) = wrfv3D(isx, isy, iz) + (heightl - zhgt(isx, isy, iz)) * slope
+        outvar(isx, isy) = wrfv3d(isx, isy, iz) + (heightl - zhgt(isx, isy, iz)) * slope
 
         exit z_loop
       endif

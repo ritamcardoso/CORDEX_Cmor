@@ -51,7 +51,7 @@ allocate(wind10(nlon,nlat))
 allocate(u_s(nlon,nlat))
 allocate(v_s(nlon,nlat))
 allocate(ust(nlon,nlat))
-allocate(wrfv2D(nlon, nlat))
+allocate(wrfv2d(nlon, nlat))
 
 it = 0
 do year = yeari, yearf,1
@@ -142,7 +142,7 @@ do year = yeari, yearf,1
         call ncerror(status,'closing '//trim(infile))
 !
         wind10(:,:)=sqrt(u_s(:,:)**2+v_s(:,:)**2)
-        wrfv2D(:,:)=10./exp(0.4*wind10(:,:)/ust(:,:))
+        wrfv2d(:,:)=10./exp(0.4*wind10(:,:)/ust(:,:))
 
         ish = ish + 1
         issh = issh + 1
@@ -150,7 +150,7 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_a(:,:)=nint(1000.d0*wrfv2D(:,:))
+        outvar_a(:,:)=nint(1000.d0*wrfv2d(:,:))
 
         outvar_h(:,:,issh)=float(outvar_a(:,:))/1000.d0
 

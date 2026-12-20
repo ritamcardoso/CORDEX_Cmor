@@ -45,7 +45,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
-allocate(wrfv3D(nlon, nlat, nz))
+allocate(wrfv3d(nlon, nlat, nz))
 
 it = 0
 !
@@ -108,7 +108,7 @@ do year = yeari, yearf,1
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status = nf90_get_var(ncid, varid, wrfv3D, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
+        status = nf90_get_var(ncid, varid, wrfv3d, (/xoffset, yoffset, 1/), (/nlon, nlat, nz/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -118,11 +118,11 @@ do year = yeari, yearf,1
 !
 ! Compute variable
 !
-        wrfv3D=(wrfv3D+300.)*(press/pconst)**rcp
+        wrfv3d=(wrfv3d+300.)*(press/pconst)**rcp
 !
         ! levels bracketing presl at every point (map), then the log(p) interpolation
         call plev_map(press, presl)
-        call plev_interp(wrfv3D, outvar)
+        call plev_interp(wrfv3d, outvar)
 !
         issh = issh + 1
         bdtime(1, issh) = hours_since_ini(year, month, day, hour)

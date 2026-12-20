@@ -28,7 +28,7 @@ nhours = 24
 
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat))
-allocate(wrfv3D(nlon, nlat, nsoil))
+allocate(wrfv3d(nlon, nlat, nsoil))
 
 it = 0
 do vc_year = yeari, yearf
@@ -66,7 +66,7 @@ do vc_year = yeari, yearf
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
         
-        status=nf90_get_var(ncid,varid,wrfv3D,(/xoffset,yoffset,1/),(/nlon,nlat,nsoil/),(/1,1,1/))
+        status=nf90_get_var(ncid,varid,wrfv3d,(/xoffset,yoffset,1/),(/nlon,nlat,nsoil/),(/1,1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -106,7 +106,7 @@ do ix=1,nlon
     temp=0.
     if(landmask(ix,iy)>0.)then
       do is=1,nsoil
-        temp=temp+(sdepth(is)*wrfv3D(ix,iy,is))*1000.
+        temp=temp+(sdepth(is)*wrfv3d(ix,iy,is))*1000.
       enddo
       outvar(ix,iy)=temp
     else

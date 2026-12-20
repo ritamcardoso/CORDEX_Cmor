@@ -49,12 +49,12 @@ call ncerror(status,'closing '//trim(infile))
 write(*,*) trim(wrfvar), ' (m): ', sl_dz
 
 ! the same thicknesses in every land cell; sea points missing
-allocate(wrfv3D(nlon,nlat,nsoil))
+allocate(wrfv3d(nlon,nlat,nsoil))
 do k = 1, nsoil
   where (landmask > 0.5)
-    wrfv3D(:,:,k) = sl_dz(k)
+    wrfv3d(:,:,k) = sl_dz(k)
   elsewhere
-    wrfv3D(:,:,k) = huge_val
+    wrfv3d(:,:,k) = huge_val
   endwhere
 enddo
 
@@ -88,9 +88,9 @@ creationdate=cdate(1:len_trim(cdate))
 !
 ! Call the shared NetCDF writer from shared_io_subs
 !
-call write_netcdf_fx_soil(wrfv3D)
+call write_netcdf_fx_soil(wrfv3d)
 
-deallocate(wrfv3D, sl_dz)
+deallocate(wrfv3d, sl_dz)
 
 end subroutine write_output
 

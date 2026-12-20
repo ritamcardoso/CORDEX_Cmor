@@ -80,7 +80,7 @@ do year = yeari, yearf,1
     ndays = days(month)
     amonth = pad_int(month, 2)
 !
-   allocate(wrfv3D(nlon,nlat,ndays))
+   allocate(wrfv3d(nlon,nlat,ndays))
 !
     write(*,*)year,month
 
@@ -95,7 +95,7 @@ do year = yeari, yearf,1
     status=nf90_inq_varid(ncid,wrfvar,varid)
     call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-    status=nf90_get_var(ncid,varid,wrfv3D,(/xoffset,yoffset,2/),(/nlon,nlat,ndays/),(/1,1,1/))
+    status=nf90_get_var(ncid,varid,wrfv3d,(/xoffset,yoffset,2/),(/nlon,nlat,ndays/),(/1,1,1/))
     call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
     status=nf90_close(ncid)
@@ -115,11 +115,11 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh)=real(nint(xscale*wrfv3D(:,:,day), 8)/xscale)
+        outvar_h(:,:,issh)=real(nint(xscale*wrfv3d(:,:,day), 8)/xscale)
 !
     enddo  loop_d     ! end day
 
-    deallocate(wrfv3D)
+    deallocate(wrfv3d)
 
   enddo               ! end month
 

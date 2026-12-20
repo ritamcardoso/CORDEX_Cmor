@@ -50,7 +50,7 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(wrfv2D(nlon,nlat))
+allocate(wrfv2d(nlon,nlat))
 allocate(outvar_i(nlon,nlat))
 
 it = 0
@@ -121,7 +121,7 @@ do year = yeari, yearf,1
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -129,7 +129,7 @@ do year = yeari, yearf,1
 !
         if(it == 0)then
           it=it+1
-          outvar_i = wrfv2D
+          outvar_i = wrfv2d
           cycle loop_h
         endif
 
@@ -141,7 +141,7 @@ do year = yeari, yearf,1
 
         call calc_flux
 
-        outvar_i = wrfv2D
+        outvar_i = wrfv2d
 
       enddo loop_h    ! end hour
 !
@@ -170,7 +170,7 @@ subroutine calc_flux
 do ix=1,nlon
   do iy=1,nlat
     if (landmask(ix,iy) > 0.) then
-      outvar_h(ix,iy,issh) = 1.e-3 * 0.5 * (wrfv2D(ix,iy) + outvar_i(ix,iy))   ! g -> kg
+      outvar_h(ix,iy,issh) = 1.e-3 * 0.5 * (wrfv2d(ix,iy) + outvar_i(ix,iy))   ! g -> kg
     else
       outvar_h(ix,iy,issh) = huge_val
     endif

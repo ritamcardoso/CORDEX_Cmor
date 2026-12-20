@@ -34,7 +34,7 @@ allocate(outvar(nlon, nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
 allocate(cosalp(nlon,nlat), sinalp(nlon,nlat))
 allocate(ua(nlon_u,nlat,nz), va(nlon,nlat_v,nz))
-allocate(wrfv3D(nlon, nlat, nz))
+allocate(wrfv3d(nlon, nlat, nz))
 
 it = 0
 !
@@ -120,7 +120,7 @@ do vc_year = yeari, yearf
 !
         do ix=1,nlon
           do iy=1,nlat
-            wrfv3D(ix,iy,:)=((ua(ix,iy,:)+ua(ix+1,iy,:))/2.)*cosalp(ix,iy)- &
+            wrfv3d(ix,iy,:)=((ua(ix,iy,:)+ua(ix+1,iy,:))/2.)*cosalp(ix,iy)- &
                            ((va(ix,iy,:)+va(ix,iy+1,:))/2.)*sinalp(ix,iy)              !u
 !            wrfv3D(ix,iy,:)=((va(ix,iy,:)+va(ix,iy+1,:))/2.)*cosalp(ix,iy)+ &
 !                           ((ua(ix,iy,:)+ua(ix+1,iy,:))/2.)*sinalp(ix,iy)              !v
@@ -129,7 +129,7 @@ do vc_year = yeari, yearf
 !
         ! levels bracketing presl at every point (map), then the log(p) interpolation
         call plev_map(press, presl)
-        call plev_interp(wrfv3D, outvar)
+        call plev_interp(wrfv3d, outvar)
 !
         issh = issh + 1
         bdtime(1, issh) = hours_since_ini(year, month, day, hour)

@@ -35,7 +35,7 @@ call init_cordex_environment
 
 call read_geog
 
-allocate(wrfv2D(nlon,nlat))
+allocate(wrfv2d(nlon,nlat))
 allocate(outvar(nlon,nlat))
 
 ! Re-open the geog file to read the soil category (wrfvar = SCT_DOM)
@@ -48,7 +48,7 @@ call ncerror(status, 'opening ' // trim(geofile))
 status=nf90_inq_varid(ncid,wrfvar,varid)
 call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(geofile))
 !
-status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
 call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(geofile))
 !
 status=nf90_close(ncid)
@@ -56,7 +56,7 @@ call ncerror(status,'closing '//trim(geofile))
 !
 do ix=1,nlon
   do iy=1,nlat
-    fc_cat = nint(wrfv2D(ix,iy))
+    fc_cat = nint(wrfv2d(ix,iy))
     if (landmask(ix,iy) > 0. .and. fc_cat >= 1 .and. fc_cat <= 19) then
       outvar(ix,iy) = 1000. * fc_refsmc(fc_cat) * sum(sdepth)
     else
@@ -110,7 +110,7 @@ creationdate=cdate(1:len_trim(cdate))
 !
 ! Call the shared NetCDF writer from shared_io_subs
 !
-call write_netcdf_2D(outvar)
+call write_netcdf_2d(outvar)
 
 end subroutine write_output
 

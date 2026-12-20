@@ -27,7 +27,7 @@ nhours = 24
 
 
 ! --- Main Processing Loops ---
-allocate(wrfv2D(nlon,nlat))
+allocate(wrfv2d(nlon,nlat))
 allocate(outvar(nlon,nlat), outvar_i(nlon,nlat))
 
 it = 0
@@ -73,7 +73,7 @@ do vc_year = yeari, yearf
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 !
-        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        status=nf90_get_var(ncid,varid,wrfv2d,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
         status=nf90_close(ncid)
@@ -84,7 +84,7 @@ do vc_year = yeari, yearf
         if(it == 0)then
           it=it+1
 !
-          outvar_i=wrfv2D
+          outvar_i=wrfv2d
 
           cycle loop_h
         endif
@@ -116,9 +116,9 @@ outvar=huge_val                  ! CORDEX-CMIP6: missing where there is no land 
 do iy=1,nlat
   do ix=1,nlon
     if(landmask(ix,iy) >0.)then
-      outvar(ix,iy)=(wrfv2D(ix,iy)-outvar_i(ix,iy))/3600.
+      outvar(ix,iy)=(wrfv2d(ix,iy)-outvar_i(ix,iy))/3600.
     endif
-    outvar_i(ix,iy)=wrfv2D(ix,iy)
+    outvar_i(ix,iy)=wrfv2d(ix,iy)
   enddo
 enddo
 !

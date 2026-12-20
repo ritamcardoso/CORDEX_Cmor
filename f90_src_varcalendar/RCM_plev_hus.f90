@@ -30,7 +30,7 @@ nhours = 24
 ! --- Main Processing Loops ---
 allocate(outvar(nlon, nlat), outvar_i(nlon,nlat))
 allocate(p(nlon, nlat, nz), pb(nlon, nlat, nz), press(nlon, nlat, nz))
-allocate(wrfv3D(nlon, nlat, nz))
+allocate(wrfv3d(nlon, nlat, nz))
 
 it = 0
 !
@@ -88,7 +88,7 @@ do vc_year = yeari, yearf
         status = nf90_inq_varid(ncid, wrfvar, varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
 
-        status = nf90_get_var(ncid, varid, wrfv3D(:,:,plev_k1:plev_k2), (/xoffset, yoffset, plev_k1/), (/nlon, nlat, plev_nk/))
+        status = nf90_get_var(ncid, varid, wrfv3d(:,:,plev_k1:plev_k2), (/xoffset, yoffset, plev_k1/), (/nlon, nlat, plev_nk/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 
         status = nf90_close(ncid)
@@ -96,8 +96,8 @@ do vc_year = yeari, yearf
 !
 ! Compute variable (levels plev_k1..plev_k2), then the log(p) interpolation
 !
-        wrfv3D(:,:,plev_k1:plev_k2)=wrfv3D(:,:,plev_k1:plev_k2)/(1.0+wrfv3D(:,:,plev_k1:plev_k2))
-        call plev_interp(wrfv3D, outvar)
+        wrfv3d(:,:,plev_k1:plev_k2)=wrfv3d(:,:,plev_k1:plev_k2)/(1.0+wrfv3d(:,:,plev_k1:plev_k2))
+        call plev_interp(wrfv3d, outvar)
 !
         issh = issh + 1
         bdtime(1, issh) = hours_since_ini(year, month, day, hour)

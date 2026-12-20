@@ -168,7 +168,7 @@ subroutine calc_rh
 !   (enhancement factor f = exp[a (1 - es/P) + b (P/es - 1)]; corrected here from b (es/P - 1))
 !
 real(kind=8) :: fact
-real, dimension(nlon,nlat) :: TK
+real, dimension(nlon,nlat) :: tk
 real(kind=8), parameter :: a1=-2.8365744e3,a2=-6.028076559e3,a3=19.54263612,a4=-2.737830188e-2
 real(kind=8), parameter :: a5=1.6261698e-5,a6=7.0229056e-10,a7=-1.8680009e-13,a8=2.7150305
 real(kind=8), parameter :: b1=-5.8666426e3,b2=22.32870244,b3=1.39387003e-2,b4=-3.4262402e-5
@@ -178,7 +178,7 @@ real(kind=8), parameter :: fi1=3.62183e-4,fi2=2.6061244e-5,fi3=3.8667770e-7,fi4=
 real(kind=8), parameter :: fw1=3.536240e-4,fw2=2.932836e-5,fw3=2.616898e-7,fw4=8.581361e-9,fw5=-10.75880,fw6=6.326813e-2, &
                            fw7=-2.536893e-4,fw8=6.340529e-7
 !
-TK=t2-273.15
+tk=t2-273.15
 !
 do i=1,nlon
   do j=1,nlat
@@ -191,12 +191,12 @@ do i=1,nlon
 !
     esat(i,j)=exp(a1*t2(i,j)**-2+a2/t2(i,j)+a3+a4*t2(i,j)+a5*t2(i,j)**2+a6*t2(i,j)**3+a7*t2(i,j)**4+a8*log(t2(i,j))) ! ITS-90 @ -100C to 100C. From 0C to 100C is comparable to Wexler's eq15
 !
-    if(TK(i,j) < 0.)then              ! below 0 degC: enhancement factor of supercooled water (Hardy 1998, -50 to 0 degC)
-      fact=exp((fi1+fi2*TK(i,j)+fi3*TK(i,j)**2+fi4*TK(i,j)**3)*(1.-(esat(i,j)/psf(i,j)))+ &
-                    exp(fi5+fi6*TK(i,j)+fi7*TK(i,j)**2+fi8*TK(i,j)**3)*((psf(i,j)/esat(i,j))-1.d0))   ! Hardy (1998): b (P/es - 1)
+    if(tk(i,j) < 0.)then              ! below 0 degC: enhancement factor of supercooled water (Hardy 1998, -50 to 0 degC)
+      fact=exp((fi1+fi2*tk(i,j)+fi3*tk(i,j)**2+fi4*tk(i,j)**3)*(1.-(esat(i,j)/psf(i,j)))+ &
+                    exp(fi5+fi6*tk(i,j)+fi7*tk(i,j)**2+fi8*tk(i,j)**3)*((psf(i,j)/esat(i,j))-1.d0))   ! Hardy (1998): b (P/es - 1)
     else
-      fact=exp((fw1+fw2*TK(i,j)+fw3*TK(i,j)**2+fw4*TK(i,j)**3)*(1.-(esat(i,j)/psf(i,j)))+ &
-                    exp(fw5+fw6*TK(i,j)+fw7*TK(i,j)**2+fw8*TK(i,j)**3)*((psf(i,j)/esat(i,j))-1.d0))   ! Hardy (1998): b (P/es - 1)
+      fact=exp((fw1+fw2*tk(i,j)+fw3*tk(i,j)**2+fw4*tk(i,j)**3)*(1.-(esat(i,j)/psf(i,j)))+ &
+                    exp(fw5+fw6*tk(i,j)+fw7*tk(i,j)**2+fw8*tk(i,j)**3)*((psf(i,j)/esat(i,j))-1.d0))   ! Hardy (1998): b (P/es - 1)
     endif
 !
     mr_sat(i,j)=epsilon*(esat(i,j)*fact)/(psf(i,j)-(esat(i,j)*fact))

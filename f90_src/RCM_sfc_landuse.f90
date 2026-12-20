@@ -64,7 +64,7 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(wrfv2D(nlon, nlat))
+allocate(wrfv2d(nlon, nlat))
 
 it = 0
 do year = yeari, yearf,1
@@ -109,7 +109,7 @@ do year = yeari, yearf,1
         filename = trim(dir_in)//trim(wrfile)//'_d0'//trim(dom)//'_'//ayear//'-'//amonth//'-'//aday//'_'//ahour//'_00_00'
         infile = trim(filename)
 
-        call landuse_field(infile, wrfv2D)
+        call landuse_field(infile, wrfv2d)
 
 
         ish = ish + 1
@@ -118,7 +118,7 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh) = wrfv2D
+        outvar_h(:,:,issh) = wrfv2d
 
       enddo loop_h    ! end hour
 !
