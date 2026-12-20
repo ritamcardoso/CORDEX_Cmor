@@ -133,19 +133,28 @@ first_wrf=()
   elif ! compgen -G "${wrf}/wrfout_${g}_${Y1}-*" >/dev/null; then
     warn "grid $g: no wrfout_${g}_${Y1}-* files in $wrf"
   else
-    f=$(compgen -G "${wrf}/wrfout_${g}_${Y1}-*" | sort | head -1); first_wrf+=(-w "$f")
-    f=$(compgen -G "${wrf}/wrfxtrm_${g}_${Y1}-*" | sort | head -1 || true); [ -n "$f" ] && first_wrf+=(-x "$f")
+    # the first file of the year: glob results are sorted (no "| sort | head -1": with a
+    # year of hourly files, head closes the pipe early, sort dies of SIGPIPE and, under
+    # pipefail and set -e, run.sh stopped there without a message)
+    fs=( "${wrf}/wrfout_${g}_${Y1}-"* ); first_wrf+=(-w "${fs[0]}")
+    if compgen -G "${wrf}/wrfxtrm_${g}_${Y1}-*" >/dev/null; then
+      fs=( "${wrf}/wrfxtrm_${g}_${Y1}-"* ); first_wrf+=(-x "${fs[0]}")
+    fi
   fi
 done <<< "$exp_info"
 
 # Fields of the first wrfout against those the varsets read (tools/check_wrfout.py; a
 # warning: wrfout written before an iofields change needs another varsets file, -V)
 if [ ${#first_wrf[@]} -gt 0 ] && command -v python3 >/dev/null && command -v ncdump >/dev/null; then
-  chk=$(python3 "${ROOT_DIR}/tools/check_wrfout.py" -b "$LAYOUT" -n "${first_wrf[@]}" 2>&1 || true)
+  only=(); [ ${#VSETS[@]} -gt 0 ] && [ "$AGG" = 0 ] && only=(-v "$(IFS=,; echo "${VSETS[*]}")")
+  chk=$(python3 "${ROOT_DIR}/tools/check_wrfout.py" -b "$LAYOUT" -n "${first_wrf[@]}" ${only[@]+"${only[@]}"} 2>&1 || true)
   if grep -q '^Missing fields' <<< "$chk"; then
-    warn "the wrfout files lack fields that config/${LAYOUT} reads (their programs would stop):"
+    warn "the wrfout files lack fields that ${VSETS[*]:-config/${LAYOUT}} read$([ ${#VSETS[@]} -eq 1 ] && echo s) (their programs would stop):"
     sed -n '/^Missing fields/,/^$/p' <<< "$chk" | sed '/^$/d' >&2
     warn "write a varsets file for them with  tools/check_wrfout.py -e ${EXP}$([ "$LAYOUT" = varsets_single.sh ] && echo ' -s')  and run with  -V <that file>"
+  fi
+  if grep -q 'land-use programs:' <<< "$chk"; then
+    warn "$(sed -n 's/^ *note:* *land-use programs: //p' <<< "$chk" | head -1)"
   fi
 fi
 

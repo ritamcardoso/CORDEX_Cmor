@@ -15,8 +15,9 @@ Use it with  ./run.sh -V varsets_chain_oldwrfout.sh <experiment> <years>.
 
 What a variable reads: the wrfvar of its header (and I_<wrfvar> for the bucket programs),
 the fields its program opens with nf90_inq_varid('<FIELD>') followed by ncerror (the optional
-ones, read only when present, are not counted), and LU_INDEX, LANDUSEF for the programs that
-call landuse_field. The fx varset (geo_em, wrfrst) is not checked. Programs reading wrfxtrm
+ones, read only when present, are not counted). LU_INDEX and LANDUSEF of the programs that
+call landuse_field are not required: without them in wrfout those programs read them from the
+geo_em file (a note is printed). The fx varset (geo_em, wrfrst) is not checked. Programs reading wrfxtrm
 (RCM_sfc_xtrm*) are checked against a wrfxtrm file when there is one.
 
 Usage:
@@ -29,6 +30,7 @@ Usage:
     -w  wrfout file(s) to check (instead of the first one of each grid)
     -x  wrfxtrm file to check (instead of the first one of each grid)
     -o  name of the new file in config/ (default <varsets file>_oldwrfout.sh)
+    -v  check only these varsets (comma-separated; run.sh passes the varsets it was given)
     -n  report only, write nothing
 Needs ncdump (netCDF) and bash. Exit code: 0 (all fields there, or the new file written),
 1 (error).
@@ -129,9 +131,12 @@ def fields_read(prog_path, wrfvar):
         for m in re.finditer(r"nf90_inq_varid\s*\(\s*\w+\s*,\s*'([A-Za-z0-9_]+)'", c, re.I):
             if re.search(r'ncerror', ' '.join(code[i:i + 3]), re.I):
                 need.add(m.group(1))
-    if re.search(r'call\s+landuse_field', text, re.I):
-        need |= {'LU_INDEX', 'LANDUSEF'}
     return need
+
+
+def uses_landuse_field(prog_path):
+    code = '\n'.join(l.split('!')[0] for l in open(prog_path).read().splitlines())
+    return re.search(r'call\s+landuse_field', code, re.I) is not None
 
 
 def load_fallback():
@@ -149,7 +154,7 @@ def main():
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument('-e'); ap.add_argument('-s', action='store_true'); ap.add_argument('-b')
     ap.add_argument('-w', action='append', default=[]); ap.add_argument('-x')
-    ap.add_argument('-o'); ap.add_argument('-n', action='store_true')
+    ap.add_argument('-o'); ap.add_argument('-n', action='store_true'); ap.add_argument('-v')
     ap.add_argument('-h', '--help', action='store_true')
     a = ap.parse_args()
     if a.help:
@@ -186,8 +191,10 @@ def main():
     vs, nxt, adv, order = load_varsets(base_path)
     fb = load_fallback()
     new_vs, missing_all, left_out, moved, optional = {}, set(), [], [], []
+    only = set(a.v.split(',')) if a.v else None
+    lu_note = set()
     for name in vs:
-        if name in SKIP_VARSETS:
+        if name in SKIP_VARSETS or (only is not None and name not in only):
             continue
         groups, changed = [], False
         extra = {}                                       # folder/pattern -> [vars]
@@ -206,9 +213,13 @@ def main():
                     pp = program(prog, fold); _, wv = header(var, fold)
                     if pp is None:
                         return None
-                    return {f for f in fields_read(pp, wv) if f not in have
+                    lu = {'LANDUSEF', 'LU_INDEX'} if uses_landuse_field(pp) else set()
+                    return {f for f in fields_read(pp, wv) if f not in have and f not in lu
                             and fb.get((f, var)) != 'optional'}
                 miss = missing_for(folder)
+                pp0 = program(prog, folder)
+                if pp0 and uses_landuse_field(pp0):
+                    lu_note |= {f for f in ('LANDUSEF', 'LU_INDEX') if f not in have}
                 for (f, v), act in fb.items():
                     if v == var and act == 'optional' and f not in have:
                         optional.append(f'{var} (no {f}: read only when there)')
@@ -233,6 +244,9 @@ def main():
         if changed:
             new_vs[name] = ';'.join(groups)
 
+    if lu_note:
+        optional.append(f'land-use programs: no {", ".join(sorted(lu_note))} in wrfout: read from the '
+                        'geo_em file (no land-use change during the run)')
     print()
     if not missing_all:
         print('Every field the varsets read is in the files: use', base, 'as it is.')
