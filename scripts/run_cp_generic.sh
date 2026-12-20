@@ -63,7 +63,11 @@ IFS=';' read -r -a groups <<< "${VARSETS[$VARSET]}"
 var=()
 for group in "${groups[@]}"; do
   IFS=',' read -r -a group_vars <<< "${group#*:}"
-  var+=("${group_vars[@]}")
+  for gv in "${group_vars[@]}"; do
+    var+=("${gv}")
+    # the uava programs also write ua<level> (as in run_out_generic.sh and check_archive.sh)
+    [[ "${group%%:*}" == *uava* && "${gv}" == va* ]] && var+=("ua${gv#va}")
+  done
 done
 
 #
