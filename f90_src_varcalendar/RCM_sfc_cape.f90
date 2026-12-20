@@ -26,8 +26,9 @@ program read_wrfout
 !    inverted for T at every level (Newton; saturation mixing ratio of RCM_sfc_hurs).
 !    Davies-Jones (2009, MWR 137, 3137) finds Bolton's formula accurate to 0.02 K.
 !  - With cape_ice = 1 in the grid ini, the parcel above the LCL follows instead a pseudo-adiabat
-!    with ice (t_pseudo_ice in humidity_subs.f90): the condensate freezes progressively from
-!    0 degC (all liquid) to -40 degC (all ice), with saturation over the mixture (ice: Ambaum
+!    with ice (t_pseudo_ice in humidity_subs.f90): the condensate freezes progressively, its
+!    liquid fraction that of the ECMWF IFS (1 at 0 degC, 0 at -23 degC, quadratic in between;
+!    IFS Documentation Cy48r1, Part IV, eq. 7.6), with saturation over the mixture (ice: Ambaum
 !    2020, QJRMS 146, 4252, eq. 20) and the latent heat of the mixture. The default, 0, is the
 !    liquid-only parcel of RIP / NCL / wrf-python.
 !  - Buoyancy B = g (Tv_parcel - Tv_env) / Tv_env (virtual temperatures), on the model

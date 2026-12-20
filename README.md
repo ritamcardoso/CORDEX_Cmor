@@ -553,15 +553,16 @@ inhibition of the day, as `cinmax` of the CORDEX-WRF module). About 57 µs per c
 (EUR-12: ~24 h and ~18 GB per year). Not in `ORDER`: `./run.sh <experiment> 2000 2010 cape`.
 
 *Parcel with ice (`cape_ice = 1` in the grid ini; default 0).* Above the LCL the parcel follows a pseudo-adiabat with ice instead of Bolton's θe, integrated from model level to model level in steps of at most 0.1 in ln p (`t_pseudo_ice` in `humidity_subs.f90`; within 0.31 J/kg of steps of 0.002):
-- The new condensate is all liquid at 0 °C and above, all ice at −40 °C and below, and the ice fraction is linear in between.
+- The liquid fraction of the new condensate is that of the ECMWF IFS (IFS Documentation Cy48r1, Part IV, eqs. 7.6 and 7.99): α = 1 at 0 °C (273.16 K) and above, 0 at −23 °C (250.16 K) and below, and α = ((T − 250.16)/23)² in between (75 % ice at −11.5 °C). Earlier versions used a linear ramp from 0 to −40 °C.
 - The saturation is over that mixture. Ice saturation is e_w / S, with e_w the Wexler formula with the enhancement factor and S the water/ice saturation ratio of Ambaum (2020, QJRMS 146, 4252, eq. 20). The exponential in eq. 20 as printed has the wrong sign; with the corrected sign S = 1.47 at −40 °C, as the paper says. e_i is within 5×10⁻⁴ of Murphy & Koop (2005) from −40 to 0 °C.
 - The latent heat is that of the mixture: Lv and Ls varying linearly with T (Ambaum eqs. 15 and 18).
 - The default (0) is the liquid-only parcel of RIP, NCL and wrf-python. The results with 0 are identical to before.
 
-On Weisman–Klemp (1982) soundings (CAPE 650–3400 J/kg), the parcel with ice gives:
-- CAPE 6–14 % higher (+110 to +190 J/kg). About 85 % of that is the ice; the rest is the integrated pseudo-adiabat, which is 0.05–0.08 K warmer than Bolton's.
-- LI 0.1–0.3 K lower.
-- CIN at most 1.4 J/kg weaker (closer to 0).
+On Weisman–Klemp (1982) soundings (surface mixing ratio 11, 14 and 16 g/kg, and 16 g/kg with a 4 K inversion at 1.5 km; 50 levels to 20 km; CAPE 540–3000 J/kg with the liquid parcel), the parcel with ice gives:
+- CAPE 11–33 % higher (+180 to +320 J/kg; the linear 0 to −40 °C ramp of earlier versions gave 6–17 %). About 90 % of that is the ice; the rest is the integrated pseudo-adiabat, which is slightly warmer than Bolton's (+13 to +34 J/kg).
+- LI 0.2–0.5 K lower (0.9 K on a stable sounding, LI 4.3 K).
+- CIN at most 1.2 J/kg weaker (closer to 0).
+- The liquid-only codes (RIP / NCL / wrf-python, MetPy, SHARPpy) give CAPE within −4 to +6 % of the liquid parcel on these soundings, so the ice parcel is above all of them; keep `cape_ice = 0` where the CAPE must be comparable with other models.
 
 Run time: on the test data the program takes ~1.4 times as long as with `cape_ice = 0` (+15 µs per column and hour, on top of ~35 µs with the reading). For EUR-12, from the ~24 h per year of the liquid parcel, expect ~30–35 h; `TIME[cape]` (40 h) still fits. The output files do not record the option, so keep it the same for a whole experiment and say which one in its documentation.
 The LCL height above ground, `lcl` (not a CORDEX variable), is written by `RCM_sfc_lcl.f90`

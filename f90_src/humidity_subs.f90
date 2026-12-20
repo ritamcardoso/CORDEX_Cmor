@@ -210,8 +210,9 @@ end function t_from_theta_e
 ! Parcel with ice (RCM_sfc_cape, cape_ice = 1): saturation over a mixture of liquid and ice,
 ! and the pseudo-adiabat (condensate removed as it forms) integrated in steps.
 !
-!   Ice fraction of the new condensate: fi = 0 at 0 degC and above, 1 at -40 degC and below,
-!   linear in between.
+!   Ice fraction of the new condensate: fi = 1 - alpha, with the liquid fraction alpha of the
+!   IFS (ECMWF IFS Documentation Cy48r1, Part IV, eqs. 7.6 and 7.99): alpha = 1 at T0 = 273.16 K
+!   and above, 0 at Tice = 250.16 K (-23 degC) and below, ((T - Tice)/(T0 - Tice))**2 in between.
 !   e_i = e_w / S, S the water/ice saturation ratio of Ambaum (2020, QJRMS 146, 4252, eq. 20,
 !   triple-point constants), e_w = es_wexler_dt (Wexler x Hardy enhancement factor):
 !     S = (T0/T)**((cpl - cpi)/Rv) exp(Lm/(Rv T) - Lm0/(Rv T0)),  Lm = Lm0 + (cpl - cpi)(T - T0)
@@ -234,11 +235,11 @@ pure subroutine es_mixed_dt(tk, pa, es, des, fi)
 ! (Pa K-1) and the ice fraction fi of the condensate
 real(kind=8), intent(in) :: tk, pa
 real(kind=8), intent(out) :: es, des, fi
-real(kind=8), parameter :: t0=273.16d0, tw=273.15d0, ti=233.15d0, rv=461.52d0, &
+real(kind=8), parameter :: t0=273.16d0, ti=250.16d0, rv=461.52d0, &
                            cpl=4220.d0, cpi=2097.d0, lm0=0.3334d6
 real(kind=8) :: ew, dew, ei, dei, sr, lm, dfi
 call es_wexler_dt(tk, pa, ew, dew)
-if (tk >= tw) then
+if (tk >= t0) then
   es = ew; des = dew; fi = 0.d0
   return
 endif
@@ -249,7 +250,8 @@ dei = ei*(dew/ew + lm/(rv*tk**2))                ! d ln S / dT = -Lm / (Rv T**2)
 if (tk <= ti) then
   fi = 1.d0; dfi = 0.d0
 else
-  fi = (tw - tk)/(tw - ti); dfi = -1.d0/(tw - ti)
+  fi  = 1.d0 - ((tk - ti)/(t0 - ti))**2         ! 1 - alpha of the IFS
+  dfi = -2.d0*(tk - ti)/(t0 - ti)**2
 endif
 es  = (1.d0 - fi)*ew + fi*ei
 des = (1.d0 - fi)*dew + fi*dei + dfi*(ei - ew)
