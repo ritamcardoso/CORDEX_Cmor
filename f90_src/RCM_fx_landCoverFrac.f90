@@ -2,7 +2,8 @@ program read_wrfout
 !
 ! RCM_fx_landCoverFrac — landCoverFrac, percentage of the grid cell covered by each land-use
 ! category (fx, %, lon x lat x vegtype): LANDUSEF (wrfvar of the header) of the first
-! wrfout file of the job year, every category of the file; the string coordinate vegtype
+! wrfout file of the job year (or of the geo_em file, with a warning, when the wrfout has no
+! LANDUSEF: WRF takes it from geogrid), every category of the file; the string coordinate vegtype
 ! names the categories of its land-use table (MODIS or USGS, with the LCZ urban classes).
 ! No sea mask (the water categories are included). An existing fx file is kept.
 !
@@ -36,6 +37,16 @@ amonth = pad_int(imonth, 2)
 aday = pad_int(iday, 2)
 ahour = pad_int(ihour, 2)
 infile = trim(dir_in)//trim(wrfile)//'_d0'//trim(dom)//'_'//ayear//'-'//amonth//'-'//aday//'_'//ahour//'_00_00'
+
+! --- LANDUSEF of the wrfout file, else of the geo_em file (read_geog)
+status = nf90_open(trim(infile), nf90_nowrite, ncid)
+call ncerror(status,'opening '//trim(infile))
+status = nf90_inq_varid(ncid, wrfvar, varid)
+if (status /= nf90_noerr) then
+  write(*,*) 'WARNING: no ', trim(wrfvar), ' in ', trim(infile), ': read from ', trim(geofile)
+  infile = geofile
+endif
+status = nf90_close(ncid)
 
 ! --- All the categories of LANDUSEF, in % of the grid cell
 call landcover_all(infile)

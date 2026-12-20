@@ -94,7 +94,9 @@ fi
 
 # repack_new <folder> <marker> <name>... : repack the <name>_*.nc files in
 # <folder> written after <marker> (this run's files only; other jobs write
-# other variables into the same folder at the same time).
+# other variables into the same folder at the same time). The marker is dated
+# one second before the program starts: file times on Lustre have a resolution
+# of one second, and a file written in the second of the marker is not -newer.
 repack_new() {
   local dir=$1 marker=$2; shift 2
   local files=() n f
@@ -311,7 +313,7 @@ for(( j = ${yeari}; j <= ${yearf}; j++ )) ; do
     $FC $FFLAGS $omp ${src_dir}/${PROG_NAME}.f90 ${MOD_NAME}.o ${HUM_NAME}.o ${SUB_NAME}.o ${LU_NAME}.o ${VI_NAME}.o -o ${PROG_NAME}.exe $ALL_LIBS $RPATH \
       || fail "compiling ${PROG_NAME}.f90 failed"
 
-    touch repack_marker
+    touch -d "@$(( $(date +%s) - 1 ))" repack_marker
     ./${PROG_NAME}.exe
     rc=$?
     [ "$rc" -eq 0 ] || fail "${PROG_NAME}.exe failed (exit code ${rc}) for ${var[$v]}, ${grid}, ${j}"
