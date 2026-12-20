@@ -57,6 +57,9 @@ integer :: lu_ncat, lu_dimid, k, lu_ncid, lu_varid, lu_st, lcz1
 character(len=80) :: lu_scheme
 logical :: lu_modis
 logical, save :: lu_told = .false.
+logical, save :: lu_geo_told = .false.           ! warning "read from the geo_em file" written
+character(len=400) :: lu_src                     ! file read: fname, or the geo_em file
+character(len=8) :: lu_name                      ! LU_INDEX (lcvr) or LANDUSEF
 !
 ! weights per category, MODIFIED_IGBP_MODIS_NOAH:
 !  1 evergreen needleleaf  2 evergreen broadleaf  3 deciduous needleleaf  4 deciduous broadleaf
@@ -99,12 +102,27 @@ real, dimension(24), parameter :: &
 !
 lu_st = nf90_open(trim(fname), nf90_nowrite, lu_ncid)
 call ncerror(lu_st,'opening '//trim(fname))
+lu_src = fname
+! LU_INDEX / LANDUSEF of fname; if it has none (wrfout written without them), of the geo_em
+! file of read_geog, where WRF takes them from (with a warning, once)
+lu_name = 'LANDUSEF'
+if (trim(vaid) == 'lcvr') lu_name = 'LU_INDEX'
+lu_st = nf90_inq_varid(lu_ncid, trim(lu_name), lu_varid)
+if (lu_st /= nf90_noerr .and. len_trim(geofile) > 0) then
+  if (.not. lu_geo_told) write(*,*) 'WARNING: no ', trim(lu_name), ' in ', trim(fname), &
+                                    ': read from ', trim(geofile)
+  lu_geo_told = .true.
+  lu_st = nf90_close(lu_ncid)
+  lu_src = geofile
+  lu_st = nf90_open(trim(lu_src), nf90_nowrite, lu_ncid)
+  call ncerror(lu_st,'opening '//trim(lu_src))
+endif
 !
 if (trim(vaid) == 'lcvr') then
   lu_st=nf90_inq_varid(lu_ncid,'LU_INDEX',lu_varid)
-  call ncerror(lu_st,'getting var id LU_INDEX in '//trim(fname))
+  call ncerror(lu_st,'getting var id LU_INDEX in '//trim(lu_src))
   lu_st=nf90_get_var(lu_ncid,lu_varid,lu_out,(/xoffset,yoffset,1/),(/nlon,nlat,1/),(/1,1,1/))
-  call ncerror(lu_st,'reading LU_INDEX from '//trim(fname))
+  call ncerror(lu_st,'reading LU_INDEX from '//trim(lu_src))
   lu_out = real(nint(lu_out))
 else
   lu_scheme = ''
@@ -113,12 +131,12 @@ else
   if (lu_st /= nf90_noerr) lu_scheme = 'MODIFIED_IGBP_MODIS_NOAH (no MMINLU attribute: assumed)'
 !
   lu_st=nf90_inq_varid(lu_ncid,'LANDUSEF',lu_varid)
-  call ncerror(lu_st,'getting var id LANDUSEF in '//trim(fname))
+  call ncerror(lu_st,'getting var id LANDUSEF in '//trim(lu_src))
   lu_st=nf90_inq_dimid(lu_ncid,'land_cat_stag',lu_dimid)
   if (lu_st /= nf90_noerr) lu_st=nf90_inq_dimid(lu_ncid,'land_cat',lu_dimid)
-  call ncerror(lu_st,'getting the land_cat dimension in '//trim(fname))
+  call ncerror(lu_st,'getting the land_cat dimension in '//trim(lu_src))
   lu_st=nf90_inquire_dimension(lu_ncid,lu_dimid,len=lu_ncat)
-  call ncerror(lu_st,'reading the land_cat dimension from '//trim(fname))
+  call ncerror(lu_st,'reading the land_cat dimension from '//trim(lu_src))
 !
 ! weights lu_w(k) of the category k for the group of vaid
   lu_w = 0.
@@ -175,7 +193,7 @@ else
     if (lu_w(k) > 0.) then
       ! only the categories of this group are read (one 2-D slice each)
       lu_st=nf90_get_var(lu_ncid,lu_varid,lu_f,(/xoffset,yoffset,k,1/),(/nlon,nlat,1,1/),(/1,1,1,1/))
-      call ncerror(lu_st,'reading LANDUSEF from '//trim(fname))
+      call ncerror(lu_st,'reading LANDUSEF from '//trim(lu_src))
       lu_out = lu_out + lu_w(k) * lu_f
     endif
   enddo
@@ -189,7 +207,7 @@ else
 endif
 !
 lu_st = nf90_close(lu_ncid)
-call ncerror(lu_st,'closing '//trim(fname))
+call ncerror(lu_st,'closing '//trim(lu_src))
 !
 end subroutine landuse_field
 !

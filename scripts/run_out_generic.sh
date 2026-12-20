@@ -94,13 +94,18 @@ fi
 
 # repack_new <folder> <marker> <name>... : repack the <name>_*.nc files in
 # <folder> written after <marker> (this run's files only; other jobs write
-# other variables into the same folder at the same time).
+# other variables into the same folder at the same time). The marker is dated
+# one second before the program starts: file times on Lustre have a resolution
+# of one second, and a file written in the second of the marker is not -newer.
+# Fixed fields (<name>_..._fx.nc) are always repacked, also when the program kept an
+# existing file (areacella, landCoverFrac, the land-use fractions, mrsofc, rootd and
+# slthick keep the fx file of an earlier run); repacking a repacked file changes nothing.
 repack_new() {
   local dir=$1 marker=$2; shift 2
   local files=() n f
   for n in "$@"; do
     while IFS= read -r f; do files+=("$f"); done \
-      < <(find "$dir" -maxdepth 1 -name "${n}_*.nc" -newer "$marker")
+      < <(find "$dir" -maxdepth 1 -name "${n}_*.nc" \( -newer "$marker" -o -name '*_fx.nc' \))
   done
   [ ${#files[@]} -gt 0 ] || { echo "repack: no new files for $* in ${dir}"; return 0; }
   "${NCREPACK}" -o "${files[@]}"
@@ -311,7 +316,7 @@ for(( j = ${yeari}; j <= ${yearf}; j++ )) ; do
     $FC $FFLAGS $omp ${src_dir}/${PROG_NAME}.f90 ${MOD_NAME}.o ${HUM_NAME}.o ${SUB_NAME}.o ${LU_NAME}.o ${VI_NAME}.o -o ${PROG_NAME}.exe $ALL_LIBS $RPATH \
       || fail "compiling ${PROG_NAME}.f90 failed"
 
-    touch repack_marker
+    touch -d "@$(( $(date +%s) - 1 ))" repack_marker
     ./${PROG_NAME}.exe
     rc=$?
     [ "$rc" -eq 0 ] || fail "${PROG_NAME}.exe failed (exit code ${rc}) for ${var[$v]}, ${grid}, ${j}"

@@ -456,7 +456,9 @@ LUCAS), so `lsm` is not in `ORDER`; run it on its own, e.g.
 `./run.sh lucas 2000 2010 lsm`. The `fx` varset now also writes, with
 `RCM_fx_landuse.f90`, `treeFrac`, `shrubFrac`, `grassFrac`, `cropFrac`,
 `baresoilFrac`, `urbanFrac` and `cnc` (their vegetated sum, % of the grid cell),
-from `LANDUSEF` of the first wrfout file of the job year, and with
+from `LANDUSEF` of the first wrfout file of the job year (of the geo_em file, with a
+warning, when the wrfout has no `LANDUSEF`; the same for `landCoverFrac`, `albc` and the
+`landuse` varset), and with
 `RCM_fx_lcvr.f90` the dominant land-cover class `lcvr` (`LU_INDEX` of the geo_em
 file, the LUCAS name). The grouping of the land-use categories (MODIS/IGBP and
 USGS weight tables, with the LCZ urban classes) is in `landuse_field`
@@ -633,7 +635,7 @@ can be used as a mask at any time step. It is not in `ORDER`; run it with
 
 ### WRF output fields (`config/iofields_cordex_fpsurb_lucas.txt`)
 
-The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`; `SWDDIR`, the direct shortwave at the surface, read by `RCM_sfc_rsdsdir` for `rsdsdir`; `SWDDIF`, the diffuse shortwave at the surface, read by `RCM_sfc_rsdsdiff` for `rsdsdiff`; `SWDDIR` also for `sund`, the direct normal irradiance SWDDIR/cos z with cos z computed by `calc_coszen`, NOAA Solar Calculator), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
+The iofields lines that put in wrfout every field the programs of the CORDEX, FPS-URB-RCC and LUCAS experiments read (all varsets, the optional ones included). Several are not on the history stream by default in WRF 4.5.1 and 4.6 (`LANDUSEF`, read from the first wrfout file by `fx` and `landuse`, else from the geo_em file, which does not follow land-use changes during the run; `AOD5502D`; `ZNT`; `TSK_RURAL`; `USTM`; `SWDDIR`, the direct shortwave at the surface, read by `RCM_sfc_rsdsdir` for `rsdsdir`; `SWDDIF`, the diffuse shortwave at the surface, read by `RCM_sfc_rsdsdiff` for `rsdsdiff`; `SWDDIR` also for `sund`, the direct normal irradiance SWDDIR/cos z with cos z computed by `calc_coszen`, NOAA Solar Calculator), and a CORDEX iofields file often removes others (`ACSNOM`, and the Noah-MP fields of the `lsm` varset).
 
 - The file has only `+` lines. Append it at the end of the experiment's iofields file: WRF applies the lines in order, so a field removed above is added back.
 - WRF stops reading at the first blank line; a line with `#` anywhere is a comment.
