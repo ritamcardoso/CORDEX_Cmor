@@ -54,7 +54,7 @@ do vc_year = yeari, yearf
   issh = 0
 
   ! Compute time length and allocate time sensitive variables
-  if (mod(year, 4) == 0 .and. year /= 2100) then
+  if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
   else

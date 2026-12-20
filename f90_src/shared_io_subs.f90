@@ -1284,7 +1284,7 @@ subroutine set_time_step(k)
     amonth = pad_int(month, 2)
     aday = pad_int(day, 2)
     ahour = pad_int(hour, 2)
-    if (mod(year, 4) == 0 .and. (mod(year, 100) /= 0 .or. mod(year, 400) == 0)) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
         days = days2
         mydays = 366
     else

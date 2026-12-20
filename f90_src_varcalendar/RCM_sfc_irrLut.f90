@@ -39,7 +39,7 @@ nhours = 24
 ! --- Main Processing Loops ---
 allocate(wrfv2D(nlon,nlat))
 allocate(lsm_a(nlon,nlat), lsm_b(nlon,nlat))
-allocate(acc_d(nlon,nlat), acc_d_i(nlon,nlat))
+allocate(outvar_dbl(nlon,nlat), outvar_dbl_i(nlon,nlat))
 
 it = 0
 !
@@ -56,7 +56,7 @@ do vc_year = yeari, yearf
     issh=0
 
   ! Compute time length and allocate time sensitive variables
-    if (mod(year, 4) == 0 .and. year /= 2100) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
     else
@@ -99,14 +99,14 @@ do vc_year = yeari, yearf
         status=nf90_get_var(ncid,varid,lsm_b,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading IRFIVOL from '//trim(infile))
 
-        acc_d = real(wrfv2D,8) + real(lsm_a,8) + real(lsm_b,8)   ! accumulated irrigation water (mm), summed in double precision
+        outvar_dbl = real(wrfv2D,8) + real(lsm_a,8) + real(lsm_b,8)   ! accumulated irrigation water (mm), summed in double precision
 
         status = nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
         if(it == 0)then
           it=it+1
-          acc_d_i = acc_d
+          outvar_dbl_i = outvar_dbl
           cycle loop_h
         endif
 
@@ -118,7 +118,7 @@ do vc_year = yeari, yearf
 
         call calc_flux
 
-        acc_d_i = acc_d
+        outvar_dbl_i = outvar_dbl
 
       enddo loop_h    ! end of the files of the chunk
 
@@ -137,7 +137,7 @@ subroutine calc_flux
 do ix=1,nlon
   do iy=1,nlat
     if (landmask(ix,iy) > 0.) then
-      outvar_h(ix,iy,issh) = real((acc_d(ix,iy) - acc_d_i(ix,iy)) / 3600.d0)   ! mm per hour -> kg m-2 s-1 (difference in double)
+      outvar_h(ix,iy,issh) = real((outvar_dbl(ix,iy) - outvar_dbl_i(ix,iy)) / 3600.d0)   ! mm per hour -> kg m-2 s-1 (difference in double)
     else
       outvar_h(ix,iy,issh) = huge_val
     endif

@@ -150,7 +150,7 @@ real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i
 ! accumulated total since the start (WRF accumulation + bucket count x bucket size) and the
 ! previous hour's, in double precision (RCM_sfc_rad, RCM_sfc_pr, RCM_sfc_prc, RCM_sfc_irrLut): in single
 ! precision the total keeps ~7 digits, so the hourly difference loses resolution as it grows
-real(8), dimension(:,:), allocatable :: acc_d, acc_d_i
+real(8), dimension(:,:), allocatable :: outvar_dbl, outvar_dbl_i
 ! WRF bucket sizes, grid ini (as bucket_mm, bucket_J in the run's namelist.input &physics):
 ! the accumulated field restarts after each bucket and I_<field> counts the buckets, so the
 ! total is <field> + I_<field> * bucket (RCM_sfc_pr, prc, rad, evspsblpot)

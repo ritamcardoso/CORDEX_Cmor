@@ -54,7 +54,7 @@ ahouri = pad_int(ihour, 2)
 
 do year = yeari, yearf
   write(ayear, '(i4)') year
-  if (mod(year, 4) == 0 .and. year /= 2100) then
+  if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
     days = days2
   else
     days = days1
@@ -135,6 +135,7 @@ do year = yeari, yearf
   write(ayeari, '(i4)') year
   write(ayearf, '(i4)') year
   call write_output
+  imonth = 1
 enddo
 
 contains

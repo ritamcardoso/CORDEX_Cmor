@@ -35,7 +35,7 @@ if (yeari /= iniyear) then
     nyr = yeari - iniyear
     loop_year = iniyear
     do iyl = 1, nyr, 1
-        if (mod(loop_year, 4) == 0 .and. loop_year /= 2100) then
+        if ((mod(loop_year, 4) == 0 .and. mod(loop_year, 100) /= 0) .or. mod(loop_year, 400) == 0) then
             yhours = 366 * nhours
         else
             yhours = 365 * nhours
@@ -54,7 +54,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(wrfv2D(nlon,nlat))
 allocate(lsm_a(nlon,nlat), lsm_b(nlon,nlat))
-allocate(acc_d(nlon,nlat), acc_d_i(nlon,nlat))
+allocate(outvar_dbl(nlon,nlat), outvar_dbl_i(nlon,nlat))
 
 it = 0
 yearf=yeari+1
@@ -72,7 +72,7 @@ do year = yeari, yearf,1
     issh=0
 
   ! Compute time length and allocate time sensitive variables
-    if (mod(year, 4) == 0 .and. year /= 2100) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
     else
@@ -139,14 +139,14 @@ do year = yeari, yearf,1
         status=nf90_get_var(ncid,varid,lsm_b,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading IRFIVOL from '//trim(infile))
 
-        acc_d = real(wrfv2D,8) + real(lsm_a,8) + real(lsm_b,8)   ! accumulated irrigation water (mm), summed in double precision
+        outvar_dbl = real(wrfv2D,8) + real(lsm_a,8) + real(lsm_b,8)   ! accumulated irrigation water (mm), summed in double precision
 
         status = nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
         if(it == 0)then
           it=it+1
-          acc_d_i = acc_d
+          outvar_dbl_i = outvar_dbl
           cycle loop_h
         endif
 
@@ -158,7 +158,7 @@ do year = yeari, yearf,1
 
         call calc_flux
 
-        acc_d_i = acc_d
+        outvar_dbl_i = outvar_dbl
 
       enddo loop_h    ! end hour
 !
@@ -170,6 +170,7 @@ do year = yeari, yearf,1
 
   write(ayearf, '(i4)') year
 
+  imonth = 1
 enddo
 !
 !  Write annual output using shared subroutine
@@ -186,7 +187,7 @@ subroutine calc_flux
 do ix=1,nlon
   do iy=1,nlat
     if (landmask(ix,iy) > 0.) then
-      outvar_h(ix,iy,issh) = real((acc_d(ix,iy) - acc_d_i(ix,iy)) / 3600.d0)   ! mm per hour -> kg m-2 s-1 (difference in double)
+      outvar_h(ix,iy,issh) = real((outvar_dbl(ix,iy) - outvar_dbl_i(ix,iy)) / 3600.d0)   ! mm per hour -> kg m-2 s-1 (difference in double)
     else
       outvar_h(ix,iy,issh) = huge_val
     endif
