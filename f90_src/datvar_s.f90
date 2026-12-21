@@ -151,11 +151,12 @@ real, dimension(:,:), allocatable :: wrfv2D, i_wrfv2D, outvar, outvar_i
 ! previous hour's, in double precision (RCM_sfc_rad, RCM_sfc_pr, RCM_sfc_prc, RCM_sfc_irrLut): in single
 ! precision the total keeps ~7 digits, so the hourly difference loses resolution as it grows
 real(8), dimension(:,:), allocatable :: outvar_dbl, outvar_dbl_i
-! WRF bucket sizes, grid ini (as bucket_mm, bucket_J in the run's namelist.input &physics):
-! the accumulated field restarts after each bucket and I_<field> counts the buckets, so the
-! total is <field> + I_<field> * bucket (RCM_sfc_pr, prc, rad, evspsblpot)
-real(8) :: bucket_pr    ! mm (RAINC, RAINNC); default 1000
-real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...); default 1e9
+! WRF bucket sizes, the bucket_mm and bucket_J of the run (&physics), read by set_buckets from the
+! global attributes BUCKET_MM and BUCKET_J of each wrfout file: the accumulated field restarts
+! after each bucket and I_<field> counts the buckets, so the total is <field> + I_<field> * bucket
+! (RCM_sfc_pr, prc, rad, evspsblpot). A run without buckets (<= 0, WRF's default -1): 0.
+real(8) :: bucket_pr    ! mm (RAINC, RAINNC)
+real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...)
 ! Runoff (RCM_sfc_mrro, RCM_sfc_mrros; runoff_rate in shared_io_subs). Noah-MP's RUNSF and RUNSB
 ! hold the runoff of the last soil time step in mm (not mm/s, as the Registry says).
 ! noahmp_acc_dt (grid ini, minutes): the noahmp_acc_dt of the run's namelist.input (&noah_mp),
@@ -286,7 +287,7 @@ namelist /cordex_config/ &
     wrfvar, vaid, height, pres, vunits, vunts, &
     lname, stname, cmethods, factor, &
     projection, pole_lat, pole_lon, truelat1, truelat2, stand_lon, cen_lat, &
-    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad, &
+    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, &
     noahmp_acc_dt
 
 namelist /global_metadata/ &

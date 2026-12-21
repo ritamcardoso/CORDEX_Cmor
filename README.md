@@ -263,10 +263,11 @@ See [`experiments/README.md`](experiments/README.md) for the full details.
     fills in from that grid's `OUTPUT_WRF[]`/`OUTPUT_DIR[]` in `<name>.sh`.
   * **Naming Conventions:** change the general domain and model names used
     for the CMORised variables (`dom`/`outdom`, same file).
-  * **WRF buckets:** `bucket_pr` (mm) and `bucket_rad` (J m-2), the `bucket_mm` and
-    `bucket_J` of the run's `namelist.input` (ini default 1000 and 1e9; WRF's own default is -1, no buckets, and then the `I_` fields are missing and these programs stop). The accumulated
-    precipitation and radiation are rebuilt as `<field> + I_<field> × bucket` by
-    `pr`, `prc`, `rad` and `evspsblpot`; a wrong value gives jumps in those fields.
+  * **WRF buckets:** not set in the ini. `pr`, `prc`, `rad` and `evspsblpot` rebuild the
+    accumulated precipitation and radiation as `<field> + I_<field> × bucket`, with the
+    bucket sizes read from the global attributes `BUCKET_MM` (mm) and `BUCKET_J` (J m-2)
+    of each wrfout file, the `bucket_mm` and `bucket_J` of the run. A run without
+    buckets (WRF's default -1) gives 0 (the `I_` counters are then 0).
   * **Sub-daily step:** `wp_step` (same file, default 6) is the number of hours
     between the output times of the programs that write 3-hourly or 6-hourly
     files (pressure levels `RCM_plev_*`, soil layers `RCM_sfc_tsl`/`mrsol`/`mrsfl`):
@@ -485,7 +486,7 @@ uses). `RCM_fx_rootd.f90` writes `rootd`, the depth of the top `NROOT` soil laye
   - `npp` (NPP, hourly mean, g → kg).
 
   `cVeg` and `npp` are meaningful only with dynamic vegetation (`opt_dveg`).
-- `rad` varset (the 14 radiation fluxes), `pr` and `prc`: the hourly flux is the change of the accumulated WRF field plus its bucket count (`I_…` × the bucket size, `bucket_rad` or `bucket_pr`), divided by 3600 s. The total since the start and the difference are computed in double precision (`outvar_dbl`, `outvar_dbl_i` in `datvar_s.f90`). The bucket sizes are `bucket_pr` (mm) and `bucket_rad` (J m-2) in the grid ini: they must be the `bucket_mm` and `bucket_J` of the run's `namelist.input` (ini default 1000 and 1e9; WRF's own default is -1, no buckets, without the `I_` fields these programs stop; `RCM_sfc_evspsblpot` uses `bucket_rad` too). Before this, the total was held in single precision (~7 digits), so the hourly values came in steps that grew with the time since the cold start: about 0.3 W m-2 after a year, 2.3 W m-2 after 10 years and 18 W m-2 after 65–85 years for `rlds`. Daily and monthly means were hardly affected (the steps cancel in the sum), but hourly `rad`, `pr` and `prc` written before must be made again.
+- `rad` varset (the 14 radiation fluxes), `pr` and `prc`: the hourly flux is the change of the accumulated WRF field plus its bucket count (`I_…` × the bucket size, `bucket_rad` or `bucket_pr`), divided by 3600 s. The total since the start and the difference are computed in double precision (`outvar_dbl`, `outvar_dbl_i` in `datvar_s.f90`). The bucket sizes are read from the global attributes `BUCKET_MM` (mm) and `BUCKET_J` (J m-2) of each wrfout file (`set_buckets`; before, `bucket_pr` and `bucket_rad` had to be set in the grid ini and match the run; `RCM_sfc_evspsblpot` uses `bucket_rad` too). Before this, the total was held in single precision (~7 digits), so the hourly values came in steps that grew with the time since the cold start: about 0.3 W m-2 after a year, 2.3 W m-2 after 10 years and 18 W m-2 after 65–85 years for `rlds`. Daily and monthly means were hardly affected (the steps cancel in the sum), but hourly `rad`, `pr` and `prc` written before must be made again.
 - `rsdsdir` (`rad` varset, `RCM_sfc_rsdsdir`): the mean of the instantaneous direct shortwave `SWDDIR` at the two ends of each hour, as for `hfss`/`hfls`. WRF has no accumulated direct shortwave, and `SWDDIR` is not in wrfout by default: add it with the iofields file. Before, `rsdsdir` read `ACSWDNBC`, which is the clear-sky downwelling shortwave (the same as `rsdscs`), so `rsdsdir` files written before are a copy of `rsdscs`.
 - Rounding of the written values: `prcmax` and `prncmax` (`RCM_sfc_xtrm`, rates in kg m-2 s-1) are rounded to 1e-8 kg m-2 s-1 and `snd` to 1 mm. Before, they were rounded to 1e-4 kg m-2 s-1 (0.36 mm/h: maxima under 0.18 mm/h were 0) and 1 cm (snow under 5 mm deep was 0). Files written before keep the coarse values; rerun these variables from wrfout. The other variables of `RCM_sfc_xtrm` (`tasmax`, `tasmin`, `sfcWindmax`) are unchanged.
 - `z0` (`RCM_sfc_z0`): `ZNT`, WRF's roughness length, written as it is (as `rough`); `ZNT` must be in wrfout (it is in the iofields file). Before, z0 was diagnosed as 10 exp(-0.4 U10/UST), rounded to 1 mm: 0 over sea, and NaN or 10 m at calm points (`f90_src/deprecated/RCM_sfc_z0.f90`).
