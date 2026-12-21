@@ -74,6 +74,7 @@ do vc_year = yeari, yearf
 
         status = nf90_open(infile, nf90_nowrite, ncid)
         call ncerror(status,'opening '//trim(infile))
+        call set_buckets(ncid, infile)   ! bucket_pr, bucket_rad: BUCKET_MM, BUCKET_J of the run
 
         ! Read wrf var
 !

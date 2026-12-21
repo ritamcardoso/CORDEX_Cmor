@@ -50,8 +50,6 @@ subroutine read_cordex_config(cfg_filename)
     wp_step = 6
     outstep = -1
     cape_ice = 0
-    bucket_pr  = 1000.d0      ! WRF default bucket sizes (bucket_mm, bucket_J)
-    bucket_rad = 1.d9
     noahmp_acc_dt = 0.d0      ! runoff from RUNSF, RUNSB / DT (no Noah-MP hourly accumulations)
 
     read(unit_id, nml=cordex_config, iostat=status_id)
@@ -62,11 +60,6 @@ subroutine read_cordex_config(cfg_filename)
     endif
 
     ! Step of the sub-daily (3hr/6hr) programs: a divisor of 24 hours
-    if (bucket_pr <= 0.d0 .or. bucket_rad <= 0.d0) then
-        print *, "ERROR: bucket_pr = ", bucket_pr, ", bucket_rad = ", bucket_rad, " in ", trim(cfg_filename), &
-                 ": they must be > 0 (the bucket_mm and bucket_J of the run; 1000 and 1e9 by default)"
-        stop 93
-    endif
     if (noahmp_acc_dt /= 0.d0 .and. noahmp_acc_dt /= 60.d0) then
         print *, "ERROR: noahmp_acc_dt = ", noahmp_acc_dt, " in ", trim(cfg_filename), &
                  ": it must be 0 (RUNSF, RUNSB / DT) or 60 (noahmp_output = 3, hourly ACRUNSF, ACRUNSB)"
@@ -1315,6 +1308,22 @@ function hours_label(t) result(label)
 end function hours_label
 !
 !-----------------------------------------------------------------------
+!
+! set_buckets(ncid, infile): bucket_pr and bucket_rad from the global attributes BUCKET_MM (mm) and
+! BUCKET_J (J m-2) of the open wrfout file, the bucket_mm and bucket_J of the run (WRF writes
+! them to every history file). A run without buckets (<= 0): 0, the I_ counters stay 0.
+subroutine set_buckets(ncid, infile)
+use netcdf
+integer, intent(in) :: ncid
+character(len=*), intent(in) :: infile
+real :: bmm, bj
+status = nf90_get_att(ncid, nf90_global, 'BUCKET_MM', bmm)
+call ncerror(status, 'reading the global attribute BUCKET_MM (bucket_mm of the run) of '//trim(infile))
+status = nf90_get_att(ncid, nf90_global, 'BUCKET_J', bj)
+call ncerror(status, 'reading the global attribute BUCKET_J (bucket_J of the run) of '//trim(infile))
+bucket_pr  = max(real(bmm, 8), 0.d0)
+bucket_rad = max(real(bj, 8), 0.d0)
+end subroutine set_buckets
 !
 ! prec_acc_hourly(ncid): .true. when the open wrfout file is from a run with prec_acc_dt = 60
 ! (global attribute PREC_ACC_DT, minutes): its PREC_ACC_C, PREC_ACC_NC and SNOW_ACC_NC (mm) are
