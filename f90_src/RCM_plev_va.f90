@@ -78,7 +78,7 @@ do year = yeari, yearf, 1
     write(*,*) 'Processing Year: ', year, ' Month: ', month
 
     ! Loop over days
-    do day = 1, ndays
+    do day = iday, ndays
       aday_pad = pad_int(day, 2)
 
       ! Loop over hours
@@ -173,6 +173,7 @@ do year = yeari, yearf, 1
       ihour = 0
       nhours = 24
     enddo
+    iday = 1
   enddo
 
   write(ayearf, '(i4)') year

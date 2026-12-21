@@ -82,6 +82,9 @@ def convert(name, text):
     # --- "imonth = 1" before the end of the year loop (the next years from January): the
     #     time chunks of the variable calendar do not use imonth
     L = [l for l in L if not re.match(r'^\s*imonth\s*=\s*1\s*$', l)]
+    # --- "iday = 1" before the end of the month loop (the next months from day 1): the
+    #     time chunks of the variable calendar do not use iday
+    L = [l for l in L if not re.match(r'^\s*iday\s*=\s*1\s*$', l)]
 
     # --- interval programs (accumulated fields, interval means): they read the next file
     i = find(L, r'^\s*yearf\s*=\s*yeari\s*\+\s*1\s*$')
@@ -216,7 +219,7 @@ def convert(name, text):
     only(hdr2, [r'do month = imonth, nmonths\s*(,\s*1)?', r'ndays\s*=\s*days\(month\)',
                 r'amonth\s*=\s*pad_int\(month, 2\)', r'write\(\*,\*\)\s*year,\s*month',
                 r"write\(\*,\*\) 'Processing Year: ', year, ' Month: ', month",
-                r'do day = 1, (ndays|days\(month\))', r'aday(_pad)?\s*=\s*pad_int\(day, 2\)',
+                r'do day = (1|iday), (ndays|days\(month\))', r'aday(_pad)?\s*=\s*pad_int\(day, 2\)',
                 r'(loop_h:\s*)?do hour = .*', r'ahour\s*=\s*pad_int\(hour, 2\)',
                 r"(filename|infile) = trim\(dir_in\)//trim\(wrfile\)//'_d0'//trim\(dom\)//'_'//ayear//'-'//amonth//'-'//aday(_pad)?//'_'//ahour//'_00_00'",
                 r'infile\s*=\s*trim\(filename\)'], 'loop headers')
