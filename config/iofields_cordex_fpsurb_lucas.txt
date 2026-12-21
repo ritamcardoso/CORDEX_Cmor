@@ -24,7 +24,7 @@
 # Roughness length: z0 (out2, CORDEX) and rough (lsm)
 +:h:0:ZNT
 # Soil and runoff
-+:h:0:SMOIS,SH2O,TSLB,DZS
++:h:0:SMOIS,SH2O,TSLB,DZS,RUNSF,RUNSB
 # Grid, map factors and land use (fx: LANDUSEF, DZS read from the first wrfout file)
 +:h:0:HGT,LANDMASK,LU_INDEX,LANDUSEF,COSALPHA,SINALPHA,MAPFAC_M,MAPFAC_MX,MAPFAC_MY,MAPFAC_U,MAPFAC_V
 # Daily extremes (wxtrm): the wrfxtrm file is auxiliary stream 3 (output_diagnostics = 1)

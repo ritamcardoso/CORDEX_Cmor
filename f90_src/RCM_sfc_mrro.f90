@@ -41,8 +41,6 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(wrfv2D(nlon,nlat))
-allocate(sfroff(nlon,nlat))
 allocate(outvar_dbl(nlon,nlat), outvar_dbl_i(nlon,nlat))
 
 it = 0
@@ -108,20 +106,9 @@ do year = yeari, yearf,1
         status = nf90_open(infile, nf90_nowrite, ncid)
         call ncerror(status,'opening '//trim(infile))
 
-        ! accumulated surface runoff (mm since the start of the simulation)
-        status=nf90_inq_varid(ncid,'SFROFF',varid)
-        call ncerror(status,'getting var id SFROFF in '//trim(infile))
-
-        status=nf90_get_var(ncid,varid,sfroff,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading SFROFF from '//trim(infile))
-
-        ! Read wrf var (UDROFF: accumulated underground runoff, mm)
-!
-        status=nf90_inq_varid(ncid,wrfvar,varid)
-        call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
-!
-        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
+        ! surface + subsurface runoff (kg m-2 s-1): (RUNSF + RUNSB) / DT, or with noahmp_acc_dt = 60
+        ! the mean of the hour before this file, (ACRUNSF + ACRUNSB) / 3600 (runoff_rate)
+        call runoff_rate(ncid, infile, .true., outvar_dbl)
 !
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
@@ -131,7 +118,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          outvar_dbl_i=real(wrfv2D,8)+real(sfroff,8)
+          outvar_dbl_i=outvar_dbl
 
           cycle loop_h
         endif
@@ -142,10 +129,11 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        ! hourly mean flux (kg m-2 s-1) from the difference of the accumulated runoff
-        ! (RUNSF and RUNSB are mm per soil time step, not mm/s)
-        outvar_dbl=real(wrfv2D,8)+real(sfroff,8)
-        outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)
+        if (noahmp_acc_dt == 60.d0) then
+          outvar_h(:,:,issh)=real(outvar_dbl(:,:))                         ! mean of the hour (ACRUNSF, ACRUNSB)
+        else
+          outvar_h(:,:,issh)=real((outvar_dbl(:,:)+outvar_dbl_i(:,:))/2.d0)   ! mean of the two ends of the hour
+        endif
         where (landmask <= 0.) outvar_h(:,:,issh) = huge_val   ! area: mean where land: missing at sea (LANDMASK = 0)
 !
         outvar_dbl_i=outvar_dbl
@@ -174,6 +162,8 @@ subroutine write_output
 use datvar_s
 use shared_io_subs
 use netcdf
+
+call check_acc_runoff     ! noahmp_acc_dt = 60 but no Noah-MP accumulations: stop
 
 amonthf = pad_int(month-1, 2)
 adayf = pad_int(day-1, 2)

@@ -52,6 +52,7 @@ subroutine read_cordex_config(cfg_filename)
     cape_ice = 0
     bucket_pr  = 1000.d0      ! WRF default bucket sizes (bucket_mm, bucket_J)
     bucket_rad = 1.d9
+    noahmp_acc_dt = 0.d0      ! runoff from RUNSF, RUNSB / DT (no Noah-MP hourly accumulations)
 
     read(unit_id, nml=cordex_config, iostat=status_id)
     if (status_id /= 0) then
@@ -64,6 +65,11 @@ subroutine read_cordex_config(cfg_filename)
     if (bucket_pr <= 0.d0 .or. bucket_rad <= 0.d0) then
         print *, "ERROR: bucket_pr = ", bucket_pr, ", bucket_rad = ", bucket_rad, " in ", trim(cfg_filename), &
                  ": they must be > 0 (the bucket_mm and bucket_J of the run; 1000 and 1e9 by default)"
+        stop 93
+    endif
+    if (noahmp_acc_dt /= 0.d0 .and. noahmp_acc_dt /= 60.d0) then
+        print *, "ERROR: noahmp_acc_dt = ", noahmp_acc_dt, " in ", trim(cfg_filename), &
+                 ": it must be 0 (RUNSF, RUNSB / DT) or 60 (noahmp_output = 3, hourly ACRUNSF, ACRUNSB)"
         stop 93
     endif
     if (wp_step < 1 .or. mod(24, wp_step) /= 0) then
@@ -1309,6 +1315,63 @@ function hours_label(t) result(label)
 end function hours_label
 !
 !-----------------------------------------------------------------------
+!
+! runoff_rate(ncid, infile, total, rate): the runoff (kg m-2 s-1) of the open wrfout file, surface
+! runoff only (total = .false., mrros) or surface + subsurface (total = .true., mrro), in double
+! precision. Noah-MP's RUNSF and RUNSB are mm per soil time step (WATER in module_sf_noahmplsm:
+! RUNSRF = RUNSRF * dt_soil), not mm/s as the Registry says:
+!   noahmp_acc_dt = 0:  (RUNSF + RUNSB) / DT, DT the time step of the run (global attribute of
+!                       wrfout); the runoff of the last time step before the output time
+!                       (with soil_timestep = 0, the soil time step is DT)
+!   noahmp_acc_dt = 60: (ACRUNSF + ACRUNSB) / 3600, the mean of the hour before the output time
+!                       (noahmp_output = 3; the accumulations restart every 60 minutes)
+subroutine runoff_rate(ncid, infile, total, rate)
+use netcdf
+integer, intent(in) :: ncid
+character(len=*), intent(in) :: infile
+logical, intent(in) :: total
+real(8), dimension(:,:), intent(out) :: rate
+real, dimension(size(rate,1), size(rate,2)) :: fld
+character(len=8), dimension(2) :: rnames
+real(8) :: divisor
+integer :: nr, ir, vid
+if (noahmp_acc_dt == 60.d0) then
+  rnames = ['ACRUNSF ', 'ACRUNSB ']
+  divisor = 3600.d0
+else
+  rnames = ['RUNSF   ', 'RUNSB   ']
+  status = nf90_get_att(ncid, nf90_global, 'DT', dt_wrf)
+  call ncerror(status, 'reading the global attribute DT (time step) of '//trim(infile))
+  if (dt_wrf <= 0.) then
+    print *, 'ERROR: DT = ', dt_wrf, ' in ', trim(infile), ': the time step must be > 0'
+    stop 93
+  endif
+  divisor = real(dt_wrf, 8)
+endif
+nr = merge(2, 1, total)
+rate = 0.d0
+do ir = 1, nr
+  status = nf90_inq_varid(ncid, trim(rnames(ir)), vid)
+  call ncerror(status, 'getting var id '//trim(rnames(ir))//' in '//trim(infile))
+  status = nf90_get_var(ncid, vid, fld, (/xoffset,yoffset/), (/nlon,nlat/), (/1,1/))
+  call ncerror(status, 'reading '//trim(rnames(ir))//' from '//trim(infile))
+  rate = rate + real(fld, 8)
+enddo
+rate = rate / divisor
+if (noahmp_acc_dt == 60.d0 .and. .not. acc_runoff_seen) then
+  if (any(rate > 0.d0 .and. landmask > 0.)) acc_runoff_seen = .true.
+endif
+end subroutine runoff_rate
+!
+! check_acc_runoff: with noahmp_acc_dt = 60, stop if ACRUNSF (+ ACRUNSB) was 0 at every land
+! point of every file read (the run had noahmp_output = 1: Noah-MP does not fill them)
+subroutine check_acc_runoff
+if (noahmp_acc_dt == 60.d0 .and. .not. acc_runoff_seen) then
+  print *, 'ERROR: noahmp_acc_dt = 60 in the grid ini, but ACRUNSF/ACRUNSB are 0 at every land point:'
+  print *, '       the run had noahmp_output = 1 (no Noah-MP accumulations)? Set noahmp_acc_dt = 0.'
+  stop 93
+endif
+end subroutine check_acc_runoff
 !
 ! set_radt(ncid, infile): the WRF radiation time step radt (minutes) for calc_coszen, once:
 ! the global attribute RADT of the open wrfout file (WRF writes its namelist radt there);

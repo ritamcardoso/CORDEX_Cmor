@@ -141,7 +141,7 @@ real, dimension(:), allocatable :: vpt, zcol, dzcol, dvpt   ! one column (RCM_sf
 real(kind=8), dimension(:), allocatable :: buoy_c, zrel_c, ben_c   ! one column, with inserted levels (RCM_sfc_cape)
 
 ! Real 2D Allocatable Arrays
-real, dimension(:,:), allocatable :: sftlf, hgt, sfroff, pblh
+real, dimension(:,:), allocatable :: sftlf, hgt, runsf, pblh
 real, dimension(:,:), allocatable :: msftx, msfty     ! map scale factors (RCM_fx_areacella)
 real(8), dimension(:,:), allocatable :: czen          ! RCM_sfc_sund: cosine of the solar zenith angle (calc_coszen)
 real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D fields (RCM_sfc_interception, RCM_sfc_cVeg)
@@ -156,6 +156,16 @@ real(8), dimension(:,:), allocatable :: outvar_dbl, outvar_dbl_i
 ! total is <field> + I_<field> * bucket (RCM_sfc_pr, prc, rad, evspsblpot)
 real(8) :: bucket_pr    ! mm (RAINC, RAINNC); default 1000
 real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...); default 1e9
+! Runoff (RCM_sfc_mrro, RCM_sfc_mrros; runoff_rate in shared_io_subs). Noah-MP's RUNSF and RUNSB
+! hold the runoff of the last soil time step in mm (not mm/s, as the Registry says).
+! noahmp_acc_dt (grid ini, minutes): the noahmp_acc_dt of the run's namelist.input (&noah_mp),
+!   0 (default): the rate is RUNSF (+ RUNSB) / DT, DT the time step (global attribute of wrfout);
+!                needs soil_timestep = 0 (the soil time step is the model time step)
+!   60: noahmp_output = 3 and the Noah-MP accumulations reset every hour: ACRUNSF (+ ACRUNSB)
+!       is the runoff (mm) of the hour before the output time, the rate is ACRUNSF (+ ACRUNSB) / 3600
+real(8) :: noahmp_acc_dt
+real :: dt_wrf                     ! runoff_rate: global attribute DT of the wrfout file (s)
+logical :: acc_runoff_seen = .false.   ! runoff_rate: a land point with ACRUNSF (+ ACRUNSB) > 0
 ! WRF radiation time step (minutes; RCM_sfc_sund): calc_coszen gives the cosine of the solar
 ! zenith angle at the middle of WRF's last radiation call before the output time (t - radt/2),
 ! as the SWDDIR it divides. set_radt reads it from the global attribute RADT of wrfout (WRF
@@ -268,7 +278,8 @@ namelist /cordex_config/ &
     wrfvar, vaid, height, pres, vunits, vunts, &
     lname, stname, cmethods, factor, &
     projection, pole_lat, pole_lon, truelat1, truelat2, stand_lon, cen_lat, &
-    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad
+    false_easting, false_northing, area_type, wp_step, outstep, cape_ice, bucket_pr, bucket_rad, &
+    noahmp_acc_dt
 
 namelist /global_metadata/ &
     conventions, activity_id, contact, cordex_domain, domain_name, &
