@@ -49,6 +49,7 @@ allocate(rainc(nlon,nlat))
 !allocate(rainsh(nlon,nlat))
 allocate(i_rainc(nlon,nlat))
 !allocate(i_rainnc(nlon,nlat))
+allocate(acc_c(nlon,nlat))
 
 it = 0
 yearf=yeari+1
@@ -127,6 +128,13 @@ do year = yeari, yearf,1
         status=nf90_get_var(ncid,varid,i_rainc,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading I_RAINC from '//trim(infile))
 !
+        ! the run had prec_acc_dt = 60 (attribute PREC_ACC_DT): the hourly accumulations, the
+        ! precipitation of the hour before this file, instead of the change of the totals
+        acc_hour = prec_acc_hourly(ncid)
+        if (acc_hour) then
+          call read_field(ncid, infile, 'PREC_ACC_C', acc_c)
+        endif
+!
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
@@ -148,7 +156,11 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
+        if (acc_hour) then
+          outvar_h(:,:,issh)=real(real(acc_c,8)/3600.d0)   ! PREC_ACC_C of the hour
+        else
+          outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
+        endif
 !
         outvar_dbl_i=outvar_dbl
 

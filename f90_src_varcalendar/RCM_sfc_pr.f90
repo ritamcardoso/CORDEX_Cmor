@@ -34,6 +34,7 @@ allocate(rainnc(nlon,nlat))
 allocate(rainsh(nlon,nlat))
 allocate(i_rainc(nlon,nlat))
 allocate(i_rainnc(nlon,nlat))
+allocate(acc_c(nlon,nlat), acc_nc(nlon,nlat), rainsh_i(nlon,nlat))
 
 it = 0
 !
@@ -105,6 +106,14 @@ do vc_year = yeari, yearf
         status=nf90_get_var(ncid,varid,rainsh,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading RAINSH from '//trim(infile))
 
+        ! the run had prec_acc_dt = 60 (attribute PREC_ACC_DT): the hourly accumulations, the
+        ! precipitation of the hour before this file, instead of the change of the totals
+        acc_hour = prec_acc_hourly(ncid)
+        if (acc_hour) then
+          call read_field(ncid, infile, 'PREC_ACC_C', acc_c)
+          call read_field(ncid, infile, 'PREC_ACC_NC', acc_nc)
+        endif
+!
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
@@ -116,6 +125,7 @@ do vc_year = yeari, yearf
           it=it+1
 !
           outvar_dbl_i=outvar_dbl
+          rainsh_i=rainsh
 
           cycle loop_h
         endif
@@ -126,9 +136,15 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 
-        outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
+        if (acc_hour) then
+          ! PREC_ACC_C + PREC_ACC_NC of the hour, and the change of RAINSH (shallow cumulus, not in them)
+          outvar_h(:,:,issh)=real((real(acc_c,8)+real(acc_nc,8)+(real(rainsh,8)-real(rainsh_i,8)))/3600.d0)
+        else
+          outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
+        endif
 !
         outvar_dbl_i=outvar_dbl
+        rainsh_i=rainsh
 
       enddo loop_h    ! end of the files of the chunk
 

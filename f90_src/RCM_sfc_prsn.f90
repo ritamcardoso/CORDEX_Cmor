@@ -44,6 +44,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(wrfv2D(nlon,nlat))
 allocate(outvar(nlon,nlat), outvar_i(nlon,nlat))
+allocate(acc_snow(nlon,nlat))
 
 it = 0
 yearf=yeari+1
@@ -116,6 +117,11 @@ do year = yeari, yearf,1
         status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
+        ! the run had prec_acc_dt = 60 (attribute PREC_ACC_DT): SNOW_ACC_NC, the snow of the hour
+        ! before this file (with the convective precipitation where T2 < 0 C), instead of the change of SNOWNC
+        acc_hour = prec_acc_hourly(ncid)
+        if (acc_hour) call read_field(ncid, infile, 'SNOW_ACC_NC', acc_snow)
+!
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
@@ -167,7 +173,11 @@ outvar=0.
 do iy=1,nlat
   do ix=1,nlon
     if(landmask(ix,iy) >0.)then
-      outvar(ix,iy)=(wrfv2D(ix,iy)-outvar_i(ix,iy))/3600.
+      if (acc_hour) then
+        outvar(ix,iy)=acc_snow(ix,iy)/3600.
+      else
+        outvar(ix,iy)=(wrfv2D(ix,iy)-outvar_i(ix,iy))/3600.
+      endif
     endif
     outvar_i(ix,iy)=wrfv2D(ix,iy)
   enddo
