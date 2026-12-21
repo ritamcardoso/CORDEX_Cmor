@@ -41,8 +41,7 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(wrfv2D(nlon,nlat))
-allocate(runsf(nlon,nlat), outvar_i(nlon,nlat))
+allocate(outvar_dbl(nlon,nlat), outvar_dbl_i(nlon,nlat))
 
 it = 0
 yearf=yeari+1
@@ -107,19 +106,9 @@ do year = yeari, yearf,1
         status = nf90_open(infile, nf90_nowrite, ncid)
         call ncerror(status,'opening '//trim(infile))
 
-        status=nf90_inq_varid(ncid,'RUNSF',varid)
-        call ncerror(status,'getting var id RUNSF in '//trim(infile))
-
-        status=nf90_get_var(ncid,varid,runsf,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading RUNSF from '//trim(infile))
-
-        ! Read wrf var
-!
-        status=nf90_inq_varid(ncid,wrfvar,varid)
-        call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
-!
-        status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
+        ! surface + subsurface runoff (kg m-2 s-1): (RUNSF + RUNSB) / DT, or with noahmp_acc_dt = 60
+        ! the mean of the hour before this file, (ACRUNSF + ACRUNSB) / 3600 (runoff_rate)
+        call runoff_rate(ncid, infile, .true., outvar_dbl)
 !
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
@@ -129,7 +118,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          outvar_i=wrfv2D+runsf
+          outvar_dbl_i=outvar_dbl
 
           cycle loop_h
         endif
@@ -140,10 +129,14 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        outvar_h(:,:,issh)=((wrfv2D(:,:)+runsf(:,:))+outvar_i(:,:))/2.
+        if (noahmp_acc_dt == 60.d0) then
+          outvar_h(:,:,issh)=real(outvar_dbl(:,:))                         ! mean of the hour (ACRUNSF, ACRUNSB)
+        else
+          outvar_h(:,:,issh)=real((outvar_dbl(:,:)+outvar_dbl_i(:,:))/2.d0)   ! mean of the two ends of the hour
+        endif
         where (landmask <= 0.) outvar_h(:,:,issh) = huge_val   ! area: mean where land: missing at sea (LANDMASK = 0)
 !
-        outvar_i=wrfv2D+runsf        
+        outvar_dbl_i=outvar_dbl
 !
       enddo loop_h    ! end hour
 !
@@ -170,6 +163,8 @@ subroutine write_output
 use datvar_s
 use shared_io_subs
 use netcdf
+
+call check_acc_runoff     ! noahmp_acc_dt = 60 but no Noah-MP accumulations: stop
 
 amonthf = pad_int(month-1, 2)
 adayf = pad_int(day-1, 2)
