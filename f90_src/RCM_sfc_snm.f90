@@ -44,6 +44,7 @@ if (ihour > 0) ish = ish + ihour - 1
 ! --- Main Processing Loops ---
 allocate(wrfv2D(nlon,nlat))
 allocate(outvar(nlon,nlat), outvar_i(nlon,nlat))
+allocate(acc_melt(nlon,nlat), acc_pond(nlon,nlat))
 
 it = 0
 yearf=yeari+1
@@ -116,6 +117,14 @@ do year = yeari, yearf,1
         status=nf90_get_var(ncid,varid,wrfv2D,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading '//trim(wrfvar)//' from '//trim(infile))
 !
+        ! noahmp_acc_dt = 60 (grid ini; noahmp_output = 3 in the run): ACSNMELT + ACPONDING, the melt
+        ! of the hour before this file, instead of the change of ACSNOM
+        acc_hour = (noahmp_acc_dt == 60.d0)
+        if (acc_hour) then
+          call read_field(ncid, infile, 'ACSNMELT', acc_melt)
+          call read_field(ncid, infile, 'ACPONDING', acc_pond)
+        endif
+!
         status=nf90_close(ncid)
         call ncerror(status,'closing '//trim(infile))
 !
@@ -166,7 +175,13 @@ outvar=huge_val                  ! CORDEX-CMIP6: missing where there is no land 
 do iy=1,nlat
   do ix=1,nlon
     if(landmask(ix,iy) >0.)then
-      outvar(ix,iy)=(wrfv2D(ix,iy)-outvar_i(ix,iy))/3600.
+      if (acc_hour) then
+        outvar(ix,iy)=(acc_melt(ix,iy)+acc_pond(ix,iy))/3600.
+        if (outvar(ix,iy) > 0.) snm_acc_seen = .true.
+        if (wrfv2D(ix,iy) > outvar_i(ix,iy)) snm_tot_seen = .true.
+      else
+        outvar(ix,iy)=(wrfv2D(ix,iy)-outvar_i(ix,iy))/3600.
+      endif
     endif
     outvar_i(ix,iy)=wrfv2D(ix,iy)
   enddo
@@ -181,6 +196,13 @@ subroutine write_output
 use datvar_s
 use shared_io_subs
 use netcdf
+
+! noahmp_acc_dt = 60 but ACSNMELT + ACPONDING never > 0 where ACSNOM grew: no Noah-MP accumulations
+if (snm_tot_seen .and. .not. snm_acc_seen) then
+  print *, 'ERROR: noahmp_acc_dt = 60 in the grid ini, but ACSNMELT/ACPONDING are 0 where ACSNOM grew:'
+  print *, '       the run had noahmp_output = 1 (no Noah-MP accumulations)? Set noahmp_acc_dt = 0.'
+  stop 93
+endif
 
 amonthf = pad_int(month-1, 2)
 adayf = pad_int(day-1, 2)

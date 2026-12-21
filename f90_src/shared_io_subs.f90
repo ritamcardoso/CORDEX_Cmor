@@ -1316,6 +1316,33 @@ end function hours_label
 !
 !-----------------------------------------------------------------------
 !
+! prec_acc_hourly(ncid): .true. when the open wrfout file is from a run with prec_acc_dt = 60
+! (global attribute PREC_ACC_DT, minutes): its PREC_ACC_C, PREC_ACC_NC and SNOW_ACC_NC (mm) are
+! the precipitation of the hour before the file (WRF restarts them every 60 minutes). Any
+! other value (0: not used; or another interval): .false., the totals since the start are used.
+logical function prec_acc_hourly(ncid)
+use netcdf
+integer, intent(in) :: ncid
+real :: pad
+status = nf90_get_att(ncid, nf90_global, 'PREC_ACC_DT', pad)
+if (status /= nf90_noerr) pad = 0.
+prec_acc_hourly = (pad == 60.)
+end function prec_acc_hourly
+!
+! read_field(ncid, infile, name, fld): the 2-D field name of the open wrfout file, on the grid
+! window (xoffset, yoffset, nlon, nlat)
+subroutine read_field(ncid, infile, name, fld)
+use netcdf
+integer, intent(in) :: ncid
+character(len=*), intent(in) :: infile, name
+real, dimension(:,:), intent(out) :: fld
+integer :: vid
+status = nf90_inq_varid(ncid, trim(name), vid)
+call ncerror(status, 'getting var id '//trim(name)//' in '//trim(infile))
+status = nf90_get_var(ncid, vid, fld, (/xoffset,yoffset/), (/nlon,nlat/), (/1,1/))
+call ncerror(status, 'reading '//trim(name)//' from '//trim(infile))
+end subroutine read_field
+!
 ! runoff_rate(ncid, infile, total, rate): the runoff (kg m-2 s-1) of the open wrfout file, surface
 ! runoff only (total = .false., mrros) or surface + subsurface (total = .true., mrro), in double
 ! precision. Noah-MP's RUNSF and RUNSB are mm per soil time step (WATER in module_sf_noahmplsm:

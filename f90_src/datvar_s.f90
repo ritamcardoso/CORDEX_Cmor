@@ -166,6 +166,14 @@ real(8) :: bucket_rad   ! J m-2 (ACSWDNB, ACLWDNB, ...); default 1e9
 real(8) :: noahmp_acc_dt
 real :: dt_wrf                     ! runoff_rate: global attribute DT of the wrfout file (s)
 logical :: acc_runoff_seen = .false.   ! runoff_rate: a land point with ACRUNSF (+ ACRUNSB) > 0
+! Hourly accumulations of WRF (reset every hour), instead of the totals since the cold start,
+! which have no bucket (or a large one) and in single precision lose the small per-step amounts:
+!   pr, prc, prsn: the run had prec_acc_dt = 60 (global attribute PREC_ACC_DT of wrfout, read by
+!     prec_acc_hourly): PREC_ACC_C, PREC_ACC_NC and SNOW_ACC_NC (mm) are the hour before the file
+!   snm: noahmp_acc_dt = 60 (grid ini, noahmp_output = 3 in the run): ACSNMELT + ACPONDING (mm)
+logical :: acc_hour                ! this file has the hourly accumulations
+real, dimension(:,:), allocatable :: acc_c, acc_nc, acc_snow, acc_melt, acc_pond, rainsh_i
+logical :: snm_tot_seen = .false., snm_acc_seen = .false.   ! RCM_sfc_snm: ACSNOM grew / ACSNMELT + ACPONDING > 0
 ! WRF radiation time step (minutes; RCM_sfc_sund): calc_coszen gives the cosine of the solar
 ! zenith angle at the middle of WRF's last radiation call before the output time (t - radt/2),
 ! as the SWDDIR it divides. set_radt reads it from the global attribute RADT of wrfout (WRF
