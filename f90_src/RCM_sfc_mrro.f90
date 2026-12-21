@@ -42,7 +42,8 @@ if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
 allocate(wrfv2D(nlon,nlat))
-allocate(runsf(nlon,nlat), outvar_i(nlon,nlat))
+allocate(sfroff(nlon,nlat))
+allocate(outvar_dbl(nlon,nlat), outvar_dbl_i(nlon,nlat))
 
 it = 0
 yearf=yeari+1
@@ -107,13 +108,14 @@ do year = yeari, yearf,1
         status = nf90_open(infile, nf90_nowrite, ncid)
         call ncerror(status,'opening '//trim(infile))
 
-        status=nf90_inq_varid(ncid,'RUNSF',varid)
-        call ncerror(status,'getting var id RUNSF in '//trim(infile))
+        ! accumulated surface runoff (mm since the start of the simulation)
+        status=nf90_inq_varid(ncid,'SFROFF',varid)
+        call ncerror(status,'getting var id SFROFF in '//trim(infile))
 
-        status=nf90_get_var(ncid,varid,runsf,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
-        call ncerror(status,'reading RUNSF from '//trim(infile))
+        status=nf90_get_var(ncid,varid,sfroff,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        call ncerror(status,'reading SFROFF from '//trim(infile))
 
-        ! Read wrf var
+        ! Read wrf var (UDROFF: accumulated underground runoff, mm)
 !
         status=nf90_inq_varid(ncid,wrfvar,varid)
         call ncerror(status,'getting var id '//trim(wrfvar)//' in '//trim(infile))
@@ -129,7 +131,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          outvar_i=wrfv2D+runsf
+          outvar_dbl_i=real(wrfv2D,8)+real(sfroff,8)
 
           cycle loop_h
         endif
@@ -140,10 +142,13 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        outvar_h(:,:,issh)=((wrfv2D(:,:)+runsf(:,:))+outvar_i(:,:))/2.
+        ! hourly mean flux (kg m-2 s-1) from the difference of the accumulated runoff
+        ! (RUNSF and RUNSB are mm per soil time step, not mm/s)
+        outvar_dbl=real(wrfv2D,8)+real(sfroff,8)
+        outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)
         where (landmask <= 0.) outvar_h(:,:,issh) = huge_val   ! area: mean where land: missing at sea (LANDMASK = 0)
 !
-        outvar_i=wrfv2D+runsf        
+        outvar_dbl_i=outvar_dbl
 !
       enddo loop_h    ! end hour
 !

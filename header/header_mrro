@@ -1,4 +1,4 @@
-wrfvar = 'RUNSB'
+wrfvar = 'UDROFF'
 vaid = 'mrro'
 vunts = 'kg m-2 s-1'
 lname = 'Total Runoff'

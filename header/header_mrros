@@ -1,4 +1,4 @@
-wrfvar = 'RUNSF'
+wrfvar = 'SFROFF'
 vaid = 'mrros'
 vunts = 'kg m-2 s-1'
 lname = 'Surface Runoff'

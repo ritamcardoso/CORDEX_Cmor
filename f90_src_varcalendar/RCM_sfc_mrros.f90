@@ -27,7 +27,7 @@ nhours = 24
 
 ! --- Main Processing Loops ---
 allocate(wrfv2D(nlon,nlat))
-allocate(outvar_i(nlon,nlat))
+allocate(outvar_dbl(nlon,nlat), outvar_dbl_i(nlon,nlat))
 
 it = 0
 !
@@ -83,7 +83,7 @@ do vc_year = yeari, yearf
         if(it == 0)then
           it=it+1
 !
-          outvar_i=wrfv2D
+          outvar_dbl_i=real(wrfv2D,8)
 
           cycle loop_h
         endif
@@ -94,10 +94,13 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        outvar_h(:,:,issh)=(wrfv2D(:,:)+outvar_i(:,:))/2.
+        ! hourly mean flux (kg m-2 s-1) from the difference of the accumulated surface runoff
+        ! SFROFF (mm; RUNSF is mm per soil time step, not mm/s)
+        outvar_dbl=real(wrfv2D,8)
+        outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)
         where (landmask <= 0.) outvar_h(:,:,issh) = huge_val   ! area: mean where land: missing at sea (LANDMASK = 0)
 !
-        outvar_i=wrfv2D        
+        outvar_dbl_i=outvar_dbl
 !
       enddo loop_h    ! end of the files of the chunk
 
