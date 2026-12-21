@@ -79,6 +79,10 @@ def only(lines, allowed, what):
 def convert(name, text):
     L = text.split('\n')
 
+    # --- "imonth = 1" before the end of the year loop (the next years from January): the
+    #     time chunks of the variable calendar do not use imonth
+    L = [l for l in L if not re.match(r'^\s*imonth\s*=\s*1\s*$', l)]
+
     # --- interval programs (accumulated fields, interval means): they read the next file
     i = find(L, r'^\s*yearf\s*=\s*yeari\s*\+\s*1\s*$')
     interval = i >= 0

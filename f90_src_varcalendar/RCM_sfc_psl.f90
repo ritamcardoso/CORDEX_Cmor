@@ -47,7 +47,7 @@ do vc_year = yeari, yearf
   issh = 0
 
   ! Compute time length and allocate time sensitive variables
-  if (mod(year, 4) == 0 .and. year /= 2100) then
+  if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
   else
@@ -213,7 +213,7 @@ do j = 1,nlon
       x = gamma_mod * phi_s(j,k) / ( g * t_surf )
       outvar(j,k) = psf(j,k) * exp( phi_s(j,k) / (Rd * t_surf ) * (1.0 - x/2. + x*x/3.) )
       !done.
-    end if
+    endif
   enddo
 enddo
 

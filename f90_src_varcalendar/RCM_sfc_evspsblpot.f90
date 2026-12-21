@@ -52,7 +52,7 @@ do vc_year = yeari, yearf
     issh=0
 
   ! Compute time length and allocate time sensitive variables
-    if (mod(year, 4) == 0 .and. year /= 2100) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
     else
@@ -224,10 +224,10 @@ do ix=1,nlon
       vpres = q2_m * psf_kPa / (0.622 + 0.378 * q2_m)                          ! kPa
       slope = real(des_pa / 1000.d0)                                           ! kPa degC-1
       gam = 0.665e-3 * psf_kPa                                                 ! kPa degC-1
-      ET0 = (0.408 * slope * (Rn_MJ - ghf) &
+      et0 = (0.408 * slope * (Rn_MJ - ghf) &
                + gam * (37. / (t2_C + 273.)) * wind2 * (es_kPa - vpres)) &
               / (slope + gam * (1. + 0.34 * wind2))                            ! mm h-1
-      outvar_h(ix,iy,issh) = ET0 / 3600.                                       ! kg m-2 s-1
+      outvar_h(ix,iy,issh) = et0 / 3600.                                       ! kg m-2 s-1
     else
       outvar_h(ix,iy,issh) = 1.e+20
     endif

@@ -43,7 +43,7 @@ do vc_year = yeari, yearf
   if (.not. time_chunk(vc_year, 1, .false.)) cycle
   year = vc_year
   write(ayear, '(i4)') year
-  if (mod(year, 4) == 0 .and. year /= 2100) then
+  if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
     days = days2
   else
     days = days1

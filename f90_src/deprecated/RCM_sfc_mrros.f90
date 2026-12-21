@@ -24,7 +24,7 @@ if (yeari /= iniyear) then
     nyr = yeari - iniyear
     loop_year = iniyear
     do iyl = 1, nyr, 1
-        if (mod(loop_year, 4) == 0 .and. loop_year /= 2100) then
+        if ((mod(loop_year, 4) == 0 .and. mod(loop_year, 100) /= 0) .or. mod(loop_year, 400) == 0) then
             yhours = 366 * nhours
         else
             yhours = 365 * nhours
@@ -60,7 +60,7 @@ do year = yeari, yearf,1
     issh=0
 
   ! Compute time length and allocate time sensitive variables
-    if (mod(year, 4) == 0 .and. year /= 2100) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
     else
@@ -148,6 +148,7 @@ do year = yeari, yearf,1
 
   write(ayearf, '(i4)') year
 
+  imonth = 1
 enddo
 !
 !  Write annual output using shared subroutine

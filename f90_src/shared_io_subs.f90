@@ -23,7 +23,7 @@ subroutine init_cordex_environment
         call read_cordex_config('inputlist.inp')
         call read_global_metadata('global_data.inp')
         is_initialized = .true.
-    end if
+    endif
 end subroutine init_cordex_environment
 !
 !-----------------------------------------------------------------------
@@ -36,7 +36,7 @@ subroutine read_cordex_config(cfg_filename)
     if (status_id /= 0) then
         print *, "ERROR: Could not open cordex run config file: ", trim(cfg_filename)
         stop 91
-    end if
+    endif
 
     ! Initialize both to the target missing_value flag before testing namelist file content
     height(1) = missing_value
@@ -58,23 +58,23 @@ subroutine read_cordex_config(cfg_filename)
         print *, "ERROR: Failed to parse namelist &cordex_config from: ", trim(cfg_filename)
         close(unit_id)
         stop 92
-    end if
+    endif
 
     ! Step of the sub-daily (3hr/6hr) programs: a divisor of 24 hours
     if (bucket_pr <= 0.d0 .or. bucket_rad <= 0.d0) then
         print *, "ERROR: bucket_pr = ", bucket_pr, ", bucket_rad = ", bucket_rad, " in ", trim(cfg_filename), &
                  ": they must be > 0 (the bucket_mm and bucket_J of the run; 1000 and 1e9 by default)"
         stop 93
-    end if
+    endif
     if (wp_step < 1 .or. mod(24, wp_step) /= 0) then
         print *, "ERROR: wp_step = ", wp_step, " in ", trim(cfg_filename), ": it must divide 24 (e.g. 3 or 6)"
         stop 95
-    end if
+    endif
 
     if (cape_ice /= 0 .and. cape_ice /= 1) then
         print *, "ERROR: cape_ice = ", cape_ice, " in ", trim(cfg_filename), ": it must be 0 (liquid) or 1 (ice)"
         stop 95
-    end if
+    endif
 
     ! Output step of the variable (header, hours): 1, 3, 6 ... 24 (daily); 0 = wp_step of the
     ! grid ini (variables whose step differs between experiments, e.g. CORDEX 6hr, LUCAS 1hr)
@@ -85,10 +85,10 @@ subroutine read_cordex_config(cfg_filename)
         if (mod(24, ostep) /= 0) then
             print *, "ERROR: outstep = ", outstep, " in ", trim(cfg_filename), ": it must divide 24 (1, 3, 6, 24)"
             stop 95
-        end if
+        endif
     else
         ostep = -1                       ! no outstep in the header: the program's own step
-    end if
+    endif
 
     ! The projection must be set in the grid's ini (see experiments/README.md)
     projection = trim(adjustl(projection))
@@ -97,7 +97,7 @@ subroutine read_cordex_config(cfg_filename)
         if (pole_lat == missing_value .or. pole_lon == missing_value) then
             print *, "ERROR: projection = 'rotated_latitude_longitude' needs pole_lat and pole_lon in ", trim(cfg_filename)
             stop 95
-        end if
+        endif
     case ('lambert_conformal_conic')
         continue   ! missing parameters are read from the geo_em file (read_geog)
     case default
@@ -112,12 +112,12 @@ subroutine read_cordex_config(cfg_filename)
     if (height(1) /= missing_value) then
         heightl = height(1)
         write(*,*) heightl
-    end if
+    endif
 
     if (pres /= missing_value) then
         presl       = pres
         pressure(1) = pres/100.
-    end if
+    endif
 
     wrfile = trim(adjustl(wrffile))
 
@@ -144,7 +144,7 @@ subroutine read_global_metadata(meta_filename)
     if (status_id /= 0) then
         print *, "ERROR: Could not open global compliance metadata file: ", trim(meta_filename)
         stop 93
-    end if
+    endif
 
     ! optional entries: empty unless the ini file sets them
     title = ''
@@ -154,7 +154,7 @@ subroutine read_global_metadata(meta_filename)
         print *, "ERROR: Failed to parse namelist &global_metadata from: ", trim(meta_filename)
         close(unit_id)
         stop 94
-    end if
+    endif
 
     close(unit_id)
 
@@ -181,20 +181,20 @@ if (trim(projection) == 'lambert_conformal_conic') then
   if (truelat1 == missing_value) then
     status = nf90_get_att(ncid, nf90_global, 'TRUELAT1', truelat1)
     call ncerror(status, 'reading TRUELAT1 from '//trim(geofile))
-  end if
+  endif
   if (truelat2 == missing_value) then
     status = nf90_get_att(ncid, nf90_global, 'TRUELAT2', truelat2)
     call ncerror(status, 'reading TRUELAT2 from '//trim(geofile))
-  end if
+  endif
   if (stand_lon == missing_value) then
     status = nf90_get_att(ncid, nf90_global, 'STAND_LON', stand_lon)
     call ncerror(status, 'reading STAND_LON from '//trim(geofile))
-  end if
+  endif
   if (cen_lat == missing_value) then
     status = nf90_get_att(ncid, nf90_global, 'MOAD_CEN_LAT', cen_lat)
     call ncerror(status, 'reading MOAD_CEN_LAT from '//trim(geofile))
-  end if
-end if
+  endif
+endif
 !
 ! Computational coordinates (CLONG/CLAT of the geo_em file): for the rotated pole grid
 ! these are the rotated longitudes/latitudes, the 1-D rlon/rlat axes of the output.
@@ -296,7 +296,7 @@ else
     if (xoffset < 2 .or. yoffset < 2) then
         print *, "ERROR: no XLONG_C/XLAT_C in the geo_em file and xoffset/yoffset < 2: cannot compute cell corners"
         stop 96
-    end if
+    endif
     allocate(mlon(nlon+2,nlat+2), mlat(nlon+2,nlat+2))
     status = nf90_inq_varid(ncid, 'XLONG_M', idlon)
     call ncerror(status,'getting var id XLONG_M in '//trim(geofile))
@@ -310,10 +310,10 @@ else
         do i = 1, nlon+1
             clon(i,j) = 0.25*(mlon(i,j) + mlon(i+1,j) + mlon(i,j+1) + mlon(i+1,j+1))
             clat(i,j) = 0.25*(mlat(i,j) + mlat(i+1,j) + mlat(i,j+1) + mlat(i+1,j+1))
-        end do
-    end do
+        enddo
+    enddo
     deallocate(mlon, mlat)
-end if
+endif
 
 ! 4 corners per cell, counterclockwise: SW, SE, NE, NW
 allocate(vlon(4,nlon,nlat), vlat(4,nlon,nlat))
@@ -321,8 +321,8 @@ do j = 1, nlat
     do i = 1, nlon
         vlon(:,i,j) = dble((/ clon(i,j), clon(i+1,j), clon(i+1,j+1), clon(i,j+1) /))
         vlat(:,i,j) = dble((/ clat(i,j), clat(i+1,j), clat(i+1,j+1), clat(i,j+1) /))
-    end do
-end do
+    enddo
+enddo
 deallocate(clon, clat)
 end subroutine read_corners
 !
@@ -361,7 +361,7 @@ if (trim(projection) == 'lambert_conformal_conic') then
 else
     status = nf90_def_dim(ncid, "rlon", nlon, XDimID)
     status = nf90_def_dim(ncid, "rlat", nlat, YDimID)
-end if
+endif
 call handle_err(status)
 end subroutine def_horizontal_dims
 !
@@ -410,7 +410,7 @@ if (trim(projection) == 'lambert_conformal_conic') then
         status = nf90_put_att(ncid, gmVarID, "standard_parallel", truelat1)
     else
         status = nf90_put_att(ncid, gmVarID, "standard_parallel", (/ truelat1, truelat2 /))
-    end if
+    endif
     status = nf90_put_att(ncid, gmVarID, "longitude_of_central_meridian", stand_lon)
     status = nf90_put_att(ncid, gmVarID, "latitude_of_projection_origin", cen_lat)
     status = nf90_put_att(ncid, gmVarID, "false_easting", false_easting)
@@ -428,7 +428,7 @@ else
     status = nf90_put_att(ncid, YVarID, "axis","Y")
     status = nf90_put_att(ncid, gmVarID, "grid_north_pole_latitude", pole_lat)
     status = nf90_put_att(ncid, gmVarID, "grid_north_pole_longitude", pole_lon)
-end if
+endif
 status = nf90_put_att(ncid, gmVarID, "earth_radius", earth_radius)
 call handle_err(status)
 
@@ -437,7 +437,7 @@ if (trim(projection) == 'lambert_conformal_conic') then
     xn = 'x'; yn = 'y'
 else
     xn = 'rlon'; yn = 'rlat'
-end if
+endif
 status = nf90_put_att(ncid, XVarID, "bounds", trim(xn)//'_bnds')
 status = nf90_put_att(ncid, YVarID, "bounds", trim(yn)//'_bnds')
 status = nf90_def_var(ncid, trim(xn)//'_bnds', nf90_double, (/ BDimID, XDimID /), xbndID)
@@ -460,7 +460,7 @@ if (trim(projection) == 'lambert_conformal_conic') then
     call lambert_xy(xc, yc)
 else
     xc = dble(rlon); yc = dble(rlat)
-end if
+endif
 status = nf90_put_var(ncid, XVarID, xc)
 call handle_err(status)
 status = nf90_put_var(ncid, YVarID, yc)
@@ -486,7 +486,7 @@ integer :: k
 do k = 2, n
     b(1,k) = 0.5d0*(c(k-1) + c(k))
     b(2,k-1) = b(1,k)
-end do
+enddo
 b(1,1) = c(1) - (b(2,1) - c(1))
 b(2,n) = c(n) + (c(n) - b(1,n))
 end function axis_bounds
@@ -506,7 +506,7 @@ if (abs(truelat1 - truelat2) < 1.e-6) then
     n = sin(phi1)
 else
     n = log(cos(phi1)/cos(phi2)) / log(tan(pi/4 + phi2/2)/tan(pi/4 + phi1/2))
-end if
+endif
 f    = cos(phi1)*tan(pi/4 + phi1/2)**n / n
 rho0 = earth_radius*f / tan(pi/4 + phi0/2)**n
 
@@ -515,12 +515,12 @@ do i = 1, nlon
     rho = earth_radius*f / tan(pi/4 + dble(lat(i,jm))*d2r/2)**n
     th  = n*(dble(lon(i,jm)) - stand_lon)*d2r
     xc(i) = false_easting + rho*sin(th)
-end do
+enddo
 do j = 1, nlat
     rho = earth_radius*f / tan(pi/4 + dble(lat(im,j))*d2r/2)**n
     th  = n*(dble(lon(im,j)) - stand_lon)*d2r
     yc(j) = false_northing + rho0 - rho*cos(th)
-end do
+enddo
 end subroutine lambert_xy
 !
 !-----------------------------------------------------------------------
@@ -570,7 +570,7 @@ integer :: LonVarID,LatVarID,TBVarID,TVarID,rlatVarId,rlonVarID,uVarID,HVarID,rp
 real, dimension(nlon,nlat) :: uvar
 real, parameter :: FillValue=1.e+20
 
-status = nf90_create(fnameout, IOR(IOR(nf90_noclobber, nf90_netcdf4), nf90_classic_model), ncid)
+status = nf90_create(fnameout, ior(ior(nf90_noclobber, nf90_netcdf4), nf90_classic_model), ncid)
 call handle_err(status)
 
 call def_horizontal_dims(ncid, LonDimID, LatDimID, BDimID, VDimID)
@@ -601,7 +601,7 @@ if (len_trim(area_type) > 0) then
     status = nf90_put_att(ncid, uVarID, "coordinates","lat lon type")
 else
     status = nf90_put_att(ncid, uVarID, "coordinates","lat lon")
-end if
+endif
 status = nf90_put_att(ncid, uVarID, "cell_methods",cellmethods)
 status = nf90_put_att(ncid, uVarID, "cell_measures","area: areacella")
 status = nf90_put_att(ncid, uVarID, "_FillValue",huge_val)
@@ -616,7 +616,7 @@ call put_horizontal_vars(ncid, LonVarID, LatVarID, rlonVarID, rlatVarID)
 if (len_trim(area_type) > 0) then
     status = nf90_put_var(ncid, TypeVarID, trim(area_type))
     call handle_err(status)
-end if
+endif
 call handle_err(status)
 status = nf90_put_var(ncid, uVarId, uvar )
 call handle_err(status)
@@ -646,7 +646,7 @@ do ks = 1, size(sl_dz)
   zb(2,ks) = zb(1,ks) + dble(sl_dz(ks))
 enddo
 
-status = nf90_create(fnameout, IOR(IOR(nf90_noclobber, nf90_netcdf4), nf90_classic_model), ncid)
+status = nf90_create(fnameout, ior(ior(nf90_noclobber, nf90_netcdf4), nf90_classic_model), ncid)
 call handle_err(status)
 
 call def_horizontal_dims(ncid, LonDimID, LatDimID, BDimID, VDimID)
@@ -710,7 +710,7 @@ integer :: LatDimID,LonDimID,BDimID,VDimID,cat_dimid,str_dimid,CVarId
 integer :: LonVarID,LatVarID,rlatVarId,rlonVarID,uVarID,rpVarID,kc
 real, dimension(:,:,:) :: uvar
 
-status = nf90_create(fnameout, IOR(IOR(nf90_noclobber, nf90_netcdf4), nf90_classic_model), ncid)
+status = nf90_create(fnameout, ior(ior(nf90_noclobber, nf90_netcdf4), nf90_classic_model), ncid)
 call handle_err(status)
 
 call def_horizontal_dims(ncid, LonDimID, LatDimID, BDimID, VDimID)
@@ -787,7 +787,7 @@ if (timeunits(1:5) == 'hours') tfac = 24.d0
 ! Instantaneous variables (cell_methods "time: point") have no time bounds
 point = index(cellmethods, 'time: point') > 0
 
-status = nf90_create(fnameout, IOR(IOR(nf90_clobber, nf90_netcdf4), nf90_classic_model), ncid)
+status = nf90_create(fnameout, ior(ior(nf90_clobber, nf90_netcdf4), nf90_classic_model), ncid)
 call handle_err(status)
 
 call def_horizontal_dims(ncid, LonDimID, LatDimID, BDimID, VDimID)
@@ -804,7 +804,7 @@ if (height(1) > 0.0) then
     status = nf90_def_var(ncid, "height", nf90_double, HVarId)
 elseif (pressure(1) > 0.0) then
     status = nf90_def_var(ncid, "plev", nf90_double, HVarId)
-end if
+endif
 
 status = nf90_def_var(ncid, varname, nf90_float, (/ LonDimId, LatDimID, HDimID /), uVarId)
 call handle_err(status)
@@ -840,7 +840,7 @@ elseif (len_trim(area_type) > 0) then
     status = nf90_put_att(ncid, uVarID, "coordinates","lat lon time type")
 else
     status = nf90_put_att(ncid, uVarID, "coordinates","lat lon time")
-end if
+endif
 
 status = nf90_put_att(ncid, uVarID, "cell_methods",cellmethods)
 status = nf90_put_att(ncid, uVarID, "cell_measures","area: areacella")
@@ -860,7 +860,7 @@ elseif (pressure(1) > 0.0) then
     status = nf90_put_att(ncid, HVarID, "positive","down")
     status = nf90_put_att(ncid, HVarID, "axis","Z")
     status = nf90_put_att(ncid, HVarID, "units","Pa")
-end if
+endif
 
 
 call write_global_attributes
@@ -872,13 +872,13 @@ call handle_err(status)
 if (.not. point) then
     status = nf90_put_var(ncid, TBVarID, dble(btime)/tfac )
     call handle_err(status)
-end if
+endif
 call put_horizontal_vars(ncid, LonVarID, LatVarID, rlonVarID, rlatVarID)
 call handle_err(status)
 if (len_trim(area_type) > 0) then
     status = nf90_put_var(ncid, TypeVarID, trim(area_type))
     call handle_err(status)
-end if
+endif
 
 ! Write the values to the variable array if initialized
 if (height(1) > 0.0) then
@@ -887,7 +887,7 @@ if (height(1) > 0.0) then
 elseif (pressure(1) > 0.0) then
     status = nf90_put_var(ncid, HVarID, dble(pressure)*100.d0 )   ! hPa -> Pa
     call handle_err(status)
-end if
+endif
 
 status = nf90_put_var(ncid, uVarId, uvar )
 call handle_err(status)
@@ -927,7 +927,7 @@ if (timeunits(1:5) == 'hours') tfac = 24.d0
 ! Instantaneous variables (cell_methods "time: point") have no time bounds
 point = index(cellmethods, 'time: point') > 0
 
-status = nf90_create(fnameout, IOR(IOR(nf90_clobber, nf90_netcdf4), nf90_classic_model), ncid)
+status = nf90_create(fnameout, ior(ior(nf90_clobber, nf90_netcdf4), nf90_classic_model), ncid)
 call handle_err(status)
 
 call def_horizontal_dims(ncid, LonDimID, LatDimID, BDimID, VDimID)
@@ -990,7 +990,7 @@ call handle_err(status)
 if (.not. point) then
     status = nf90_put_var(ncid, TBVarID, dble(btime)/tfac )
     call handle_err(status)
-end if
+endif
 call put_horizontal_vars(ncid, LonVarID, LatVarID, rlonVarID, rlatVarID)
 call handle_err(status)
 ! depth coordinate = middle of each soil layer (sdepth holds the layer thicknesses)
@@ -1035,7 +1035,7 @@ subroutine write_global_attributes
         title_str = trim(institution_id)//' '//trim(source_id)//' downscaling of '// &
                     trim(driving_source_id)//' '//trim(experiment_id)//' for '// &
                     trim(project_id)//' '//trim(domain_id)
-    end if
+    endif
 
     ! String Attributes
     status = nf90_put_att(ncid, nf90_global, "Conventions", trim(conventions))
@@ -1284,7 +1284,7 @@ subroutine set_time_step(k)
     amonth = pad_int(month, 2)
     aday = pad_int(day, 2)
     ahour = pad_int(hour, 2)
-    if (mod(year, 4) == 0 .and. (mod(year, 100) /= 0 .or. mod(year, 400) == 0)) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
         days = days2
         mydays = 366
     else
@@ -1461,12 +1461,12 @@ subroutine new_tracking_id(tid)
     if (ios == 0) then
         read(u,'(a36)', iostat=ios) uuid
         close(u)
-    end if
+    endif
     if (ios /= 0 .or. len_trim(uuid) /= 36) then
         if (.not. seeded) then
             call random_seed()
             seeded = .true.
-        end if
+        endif
         do i = 1, 36
             select case (i)
             case (9, 14, 19, 24)
@@ -1479,8 +1479,8 @@ subroutine new_tracking_id(tid)
                 if (i == 20) k = 8 + mod(k, 4)         ! variant 10xx
                 uuid(i:i) = hexd(k+1:k+1)
             end select
-        end do
-    end if
+        enddo
+    endif
     tid = 'hdl:21.14103/'//uuid
 end subroutine new_tracking_id
 !
@@ -1637,7 +1637,7 @@ integer, intent ( in) :: status
 if(status /= nf90_noerr) then
   print*, trim(nf90_strerror(status))
   stop 98
-end if
+endif
 end subroutine handle_err
 !
 !-----------------------------------------------------------------------

@@ -25,7 +25,7 @@ if (yeari /= iniyear) then
     nyr = yeari - iniyear
     loop_year = iniyear
     do iyl = 1, nyr, 1
-        if (mod(loop_year, 4) == 0 .and. loop_year /= 2100) then
+        if ((mod(loop_year, 4) == 0 .and. mod(loop_year, 100) /= 0) .or. mod(loop_year, 400) == 0) then
             yhours = 366 * nhours
         else
             yhours = 365 * nhours
@@ -42,8 +42,8 @@ ahouri = pad_int(ihour, 2)
 if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
-allocate(acc_d(nlon,nlat))
-allocate(acc_d_i(nlon,nlat))
+allocate(outvar_dbl(nlon,nlat))
+allocate(outvar_dbl_i(nlon,nlat))
 allocate(outvar_a(nlon,nlat))
 allocate(wrfv2D(nlon,nlat))
 allocate(i_wrfv2D(nlon,nlat))
@@ -68,7 +68,7 @@ do year = yeari, yearf,1
     issh=0
 
   ! Compute time length and allocate time sensitive variables
-    if (mod(year, 4) == 0 .and. year /= 2100) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
     else
@@ -139,7 +139,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          acc_d_i=acc_d
+          outvar_dbl_i=outvar_dbl
 
           cycle loop_h
         endif
@@ -150,9 +150,9 @@ do year = yeari, yearf,1
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        outvar_h(:,:,issh)=real((acc_d(:,:)-acc_d_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
+        outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
 !
-        acc_d_i=acc_d
+        outvar_dbl_i=outvar_dbl
 
       enddo loop_h    ! end hour
 !
@@ -164,6 +164,7 @@ do year = yeari, yearf,1
 !
   write(ayearf, '(i4)') year
 !
+  imonth = 1
 enddo
 !
 !  Write output
@@ -177,7 +178,7 @@ subroutine calc_rad
 !
 do ix=1,nlon
   do iy=1,nlat
-    acc_d(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*bucket_rad
+    outvar_dbl(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*bucket_rad
   enddo
 enddo
 !

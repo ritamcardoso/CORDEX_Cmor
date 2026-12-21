@@ -27,8 +27,8 @@ nhours = 24
 
 
 ! --- Main Processing Loops ---
-allocate(acc_d(nlon,nlat))
-allocate(acc_d_i(nlon,nlat))
+allocate(outvar_dbl(nlon,nlat))
+allocate(outvar_dbl_i(nlon,nlat))
 allocate(outvar_a(nlon,nlat))
 allocate(wrfv2D(nlon,nlat))
 allocate(i_wrfv2D(nlon,nlat))
@@ -52,7 +52,7 @@ do vc_year = yeari, yearf
     issh=0
 
   ! Compute time length and allocate time sensitive variables
-    if (mod(year, 4) == 0 .and. year /= 2100) then
+    if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
       days = days2
       mydays = 366
     else
@@ -99,7 +99,7 @@ do vc_year = yeari, yearf
         if(it == 0)then
           it=it+1
 !
-          acc_d_i=acc_d
+          outvar_dbl_i=outvar_dbl
 
           cycle loop_h
         endif
@@ -110,9 +110,9 @@ do vc_year = yeari, yearf
         bdtime(1, issh) = ish - 1
         bdtime(2, issh) = ish
 !
-        outvar_h(:,:,issh)=real((acc_d(:,:)-acc_d_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
+        outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
 !
-        acc_d_i=acc_d
+        outvar_dbl_i=outvar_dbl
 
       enddo loop_h    ! end of the files of the chunk
 !
@@ -128,7 +128,7 @@ subroutine calc_rad
 !
 do ix=1,nlon
   do iy=1,nlat
-    acc_d(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*bucket_rad
+    outvar_dbl(ix,iy)=real(wrfv2D(ix,iy),8)+real(i_wrfv2D(ix,iy),8)*bucket_rad
   enddo
 enddo
 !
