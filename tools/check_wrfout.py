@@ -123,9 +123,25 @@ def fields_read(prog_path, wrfvar):
     code = [l.split('!')[0] for l in lines]
     text = '\n'.join(code)
     need = set()
-    if wrfvar:
+    # wrfvar reassigned from a list of names (RCM_sfc_evspsblpot: fname = trim(rad_Jm(ir)),
+    # wrfvar = trim(fname)): the fields are the names of the list, not the header's wrfvar
+    m = re.search(r"\bfname\s*=\s*trim\s*\(\s*(\w+)\s*\(\s*\w+\s*\)\s*\)", text, re.I)
+    names = []
+    if m and re.search(r"\bwrfvar\s*=\s*trim\s*\(\s*fname\s*\)", text, re.I):
+        arr = m.group(1)
+        for src in (text, open(os.path.join(SRC, 'datvar_s.f90')).read()):
+            d = re.search(r"\b" + arr + r"\s*=\s*[\[(]/?(.*?)/?[\])]", src, re.I | re.S)
+            if d:
+                names = [x.strip() for x in re.findall(r"'([^']*)'", d.group(1))]
+                break
+    i_pattern = re.search(r"'I_'\s*//\s*trim\s*\(\s*wrfvar\s*\)", text, re.I)
+    if names:
+        need |= set(names)
+        if i_pattern:
+            need |= {'I_' + n for n in names}
+    elif wrfvar:
         need.add(wrfvar)
-        if re.search(r"'I_'\s*//\s*trim\s*\(\s*wrfvar\s*\)", text, re.I):
+        if i_pattern:
             need.add('I_' + wrfvar)
     for i, c in enumerate(code):
         for m in re.finditer(r"nf90_inq_varid\s*\(\s*\w+\s*,\s*'([A-Za-z0-9_]+)'", c, re.I):
