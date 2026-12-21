@@ -25,26 +25,13 @@ nzt = nz + 1
 nhours = 24
 
 ! Determine starting hour offset
-ish = 0
-if (yeari /= iniyear) then
-    nyr = yeari - iniyear
-    loop_year = iniyear
-    do iyl = 1, nyr, 1
-        if ((mod(loop_year, 4) == 0 .and. mod(loop_year, 100) /= 0) .or. mod(loop_year, 400) == 0) then
-            yhours = 366 
-        else
-            yhours = 365
-        endif
-        ish = ish + yhours
-        loop_year = loop_year + 1
-    enddo
-endif
+! Days of the first day (yeari, imonth, iday) since 1 January of iniyear
+ish = hours_since_ini(yeari, imonth, iday, 0) / 24
 
 ! Initial padding for start dates
 amonthi = pad_int(imonth, 2)
 adayi = pad_int(iday, 2)
 ahouri = pad_int(ihour, 2)
-if (ihour > 0) ish = ish + ihour - 1
 
 ! --- Main Processing Loops ---
 allocate(wrfv2D(nlon,nlat))
@@ -73,7 +60,7 @@ do year = yeari, yearf,1
       days = days1
       mydays = 365
     endif
-    ntime = mydays 
+    ntime = n_time_steps(year, imonth, iday, nmonths, 0, 24)   ! days from the start (imonth, iday) to the end of nmonths
 
     allocate(ttime(ntime))
     allocate(bdtime(2, ntime))
@@ -93,7 +80,7 @@ do year = yeari, yearf,1
     write(*,*)year,month
 
     ! Loop over days
-   loop_d: do day = 1, ndays, 1
+   loop_d: do day = iday, ndays, 1
       aday = pad_int(day, 2)
 
 
@@ -131,6 +118,7 @@ do year = yeari, yearf,1
         outvar_h(:,:,issh)=real(nint(xscale*wrfv2D(:,:), 8)/xscale)
 !
     enddo  loop_d     ! end day
+    iday = 1
   enddo               ! end month
 
   write(ayearf, '(i4)') year

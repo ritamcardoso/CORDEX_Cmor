@@ -88,7 +88,7 @@ do year = yeari, yearf
   endif
 
   ! one value per day: the maximum of the hourly gusts of that day
-  ntime = sum(days(imonth:nmonths))
+  ntime = n_time_steps(year, imonth, iday, nmonths, 0, 24)   ! days from the start (imonth, iday) to the end of nmonths
   allocate(ttime(ntime), bdtime(2, ntime), outvar_h(nlon, nlat, ntime))
   issh = 0
 
