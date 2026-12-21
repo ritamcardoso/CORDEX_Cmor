@@ -21,7 +21,7 @@ va250m,CORDEX-CMIP6,TIER 1,m s-1,i,x,,,x,x,,Northward Wind at 250m,northward_win
 va300m,CORDEX-CMIP6,TIER 1,m s-1,i,x,,,x,x,,Northward Wind at 300m,northward_wind,COSALPHA SINALPHA HGT PH PHB U V,CORDEX_Cmor: RCM_zlev_uava (zlev_uava1 varset); written hourly
 ts,CORDEX-CMIP6,TIER 1; LUCAS CORE,K,i,x,x,,x,x,,Surface Temperature,surface_temperature,TSK,CORDEX_Cmor: RCM_sfc_ts (out1 varset); written hourly
 tsl,CORDEX-CMIP6,TIER 1,K,i,x¹,,x,x,x,,Temperature of Soil,soil_temperature,TSLB,"CORDEX_Cmor: RCM_sfc_tsl (soil varset); written every wp_step hours (grid ini: 3 CORDEX and FPS-URB, 6hr by aggregate.sh -f 6hr; 1 LUCAS)"
-prc,CORDEX-CMIP6,TIER 1; LUCAS CORE,kg m-2 s-1,a,x,,,x,x,,Convective Precipitation,convective_precipitation_flux,RAINC I_RAINC (PREC_ACC_C with PREC_ACC_DT = 60),CORDEX_Cmor: RCM_sfc_prc (snw varset); written hourly
+prc,CORDEX-CMIP6,TIER 1; LUCAS CORE,kg m-2 s-1,a,x,,,x,x,,Convective Precipitation,convective_precipitation_flux,RAINC I_RAINC RAINSH (PREC_ACC_C RAINSH with PREC_ACC_DT = 60),CORDEX_Cmor: RCM_sfc_prc (snw varset); written hourly
 prhmax,CORDEX-CMIP6,TIER 1,kg m-2 s-1,,,,,x,,,Daily Maximum Hourly Precipitation Rate,precipitation_flux,RAINC I_RAINC RAINNC I_RAINNC,not produced by CORDEX_Cmor; header ready; daily maximum of the hourly precipitation
 prsn,CORDEX-CMIP6,TIER 1,kg m-2 s-1,a,x,x,,x,x,,Snowfall Flux,snowfall_flux,SNOWNC (SNOW_ACC_NC with PREC_ACC_DT = 60),CORDEX_Cmor: RCM_sfc_prsn (snw varset); written hourly
 mrros,CORDEX-CMIP6,TIER 1; LUCAS CORE,kg m-2 s-1,a,x¹,,x,x,x,,Surface Runoff,surface_runoff_flux,RUNSF / DT (ACRUNSF with noahmp_acc_dt = 60),"CORDEX_Cmor: RCM_sfc_mrros (soil varset); written every wp_step hours (grid ini: 3 CORDEX and FPS-URB, 6hr by aggregate.sh -f 6hr; 1 LUCAS)"

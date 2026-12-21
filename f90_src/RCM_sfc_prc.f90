@@ -46,10 +46,10 @@ allocate(outvar_dbl(nlon,nlat))
 allocate(outvar_dbl_i(nlon,nlat))
 allocate(rainc(nlon,nlat))
 !allocate(rainnc(nlon,nlat))
-!allocate(rainsh(nlon,nlat))
+allocate(rainsh(nlon,nlat))
 allocate(i_rainc(nlon,nlat))
 !allocate(i_rainnc(nlon,nlat))
-allocate(acc_c(nlon,nlat))
+allocate(acc_c(nlon,nlat), rainsh_i(nlon,nlat))
 
 it = 0
 yearf=yeari+1
@@ -128,6 +128,13 @@ do year = yeari, yearf,1
         status=nf90_get_var(ncid,varid,i_rainc,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
         call ncerror(status,'reading I_RAINC from '//trim(infile))
 !
+        ! shallow cumulus precipitation (convective; not in RAINC nor PREC_ACC_C)
+        status=nf90_inq_varid(ncid,'RAINSH',varid)
+        call ncerror(status,'getting var id RAINSH in '//trim(infile))
+!
+        status=nf90_get_var(ncid,varid,rainsh,(/xoffset,yoffset/),(/nlon,nlat/),(/1,1/))
+        call ncerror(status,'reading RAINSH from '//trim(infile))
+!
         ! the run had prec_acc_dt = 60 (attribute PREC_ACC_DT): the hourly accumulations, the
         ! precipitation of the hour before this file, instead of the change of the totals
         acc_hour = prec_acc_hourly(ncid)
@@ -146,6 +153,7 @@ do year = yeari, yearf,1
           it=it+1
 !
           outvar_dbl_i=outvar_dbl
+          rainsh_i=rainsh
 
           cycle loop_h
         endif
@@ -157,12 +165,14 @@ do year = yeari, yearf,1
         bdtime(2, issh) = ish
 
         if (acc_hour) then
-          outvar_h(:,:,issh)=real(real(acc_c,8)/3600.d0)   ! PREC_ACC_C of the hour
+          ! PREC_ACC_C of the hour, and the change of RAINSH (shallow cumulus, not in it)
+          outvar_h(:,:,issh)=real((real(acc_c,8)+(real(rainsh,8)-real(rainsh_i,8)))/3600.d0)
         else
           outvar_h(:,:,issh)=real((outvar_dbl(:,:)-outvar_dbl_i(:,:))/3600.d0)   ! hourly mean flux from the difference in double precision
         endif
 !
         outvar_dbl_i=outvar_dbl
+        rainsh_i=rainsh
 
       enddo loop_h    ! end hour
 !
@@ -204,7 +214,7 @@ subroutine calc_prc
 !
 do ix=1,nlon
   do iy=1,nlat
-    outvar_dbl(ix,iy)=real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*bucket_pr
+    outvar_dbl(ix,iy)=real(rainc(ix,iy),8)+real(i_rainc(ix,iy),8)*bucket_pr+real(rainsh(ix,iy),8)   ! deep + shallow cumulus
   enddo
 enddo
 !
