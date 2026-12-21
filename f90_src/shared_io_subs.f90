@@ -1141,13 +1141,14 @@ end function time_stamp
 !
 !-----------------------------------------------------------------------
 !
-! Number of output times of a sub-daily program in the months m1..m2 of year y, with an
-! output every step hours from h0 UTC on the first day and from 00 UTC on the others
-! (the loops "do hour = ihour, 23, wp_step" of the 3hr/6hr programs).
-function n_time_steps(y, m1, m2, h0, step) result(n)
-    integer, intent(in) :: y, m1, m2, h0, step
+! Number of output times in year y from day d1 of month m1 to the end of month m2, with an
+! output every step hours from h0 UTC on the first day and from 00 UTC on the others (the
+! loops "do hour = ihour, 23, wp_step" of the 3hr/6hr programs; step = 1 for the hourly
+! programs, step = 24 with h0 = 0 for the daily ones: the number of days).
+function n_time_steps(y, m1, d1, m2, h0, step) result(n)
+    integer, intent(in) :: y, m1, d1, m2, h0, step
     integer :: n, nd
-    nd = days_from_civil(merge(y + 1, y, m2 == 12), merge(1, m2 + 1, m2 == 12), 1) - days_from_civil(y, m1, 1)
+    nd = days_from_civil(merge(y + 1, y, m2 == 12), merge(1, m2 + 1, m2 == 12), 1) - days_from_civil(y, m1, d1)
     n = (nd - 1) * (24 / step) + (23 - h0) / step + 1
 end function n_time_steps
 !

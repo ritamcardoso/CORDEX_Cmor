@@ -273,6 +273,13 @@ See [`experiments/README.md`](experiments/README.md) for the full details.
     `wp_step = 6` gives `6hr` files, `wp_step = 3` gives `3hr` files. The cordex and fpsurb
     ini files have 3 (the 6hr files then come from `tools/aggregate.sh -f 6hr`), lucas 1.
     It must divide 24. The length of the time axis follows from it.
+  * **Start of the first year:** `imonth`, `iday`, `ihour` (default 1, 1, 0) are the
+    first wrfout file the `f90_src` programs read in `yeari`; later years start on
+    1 January. The time axis starts there (`ish = hours_since_ini(yeari, imonth,
+    iday, ihour)`) and has the steps up to the end of `nmonths` (`n_time_steps`), so a
+    start in the middle of a year gives the right times and no empty steps (the
+    interval programs, e.g. `pr`, start with the interval after that file). For a
+    period that also ends inside a year, use `sim_start`/`sim_end` below.
   * **Simulation period (optional):** `sim_start` and `sim_end`
     (`'YYYY-MM-DD_HH'`, the first and the last wrfout file). Without them the
     programs of `f90_src` process whole calendar years. If they are set (both,

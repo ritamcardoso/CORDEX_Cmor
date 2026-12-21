@@ -78,7 +78,7 @@ do year = yeari, yearf
     days = days1
   endif
 
-  ntime = n_time_steps(year, imonth, nmonths, ihour, 1)
+  ntime = n_time_steps(year, imonth, iday, nmonths, ihour, 1)
   allocate(ttime(ntime), bdtime(2, ntime))
   allocate(outvar_h(nlon,nlat,ntime), cin_h(nlon,nlat,ntime), li_h(nlon,nlat,ntime))
   issh = 0

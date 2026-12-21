@@ -66,7 +66,6 @@ do vc_year = yeari, yearf
       mydays = 365
   endif
 
-
   allocate(ttime(ntime))
   allocate(bdtime(2, ntime))
   allocate(outvar_h_4d(nlon, nlat, ntime, ncomb))

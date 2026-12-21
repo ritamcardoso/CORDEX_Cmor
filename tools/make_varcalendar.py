@@ -95,14 +95,10 @@ def convert(name, text):
     # --- the ish offset (hours since iniyear) is set by time_chunk
     i = find(L, r'^! Determine starting hour offset')
     if i >= 0:
-        j = find(L, r'^endif\s*$', i)
-        if j < 0 or j - i > 20:
-            raise Skip('ish block not found')
+        j = find(L, r'^\s*ish = hours_since_ini\(yeari, imonth, iday, ihour\)', i)
+        if j < 0 or j - i > 3:
+            raise Skip('ish line not found')
         del L[i:j + 1]
-        i = find(L, r'^\s*if \(ihour > 0\) ish = ish \+ ihour - 1')
-        if i < 0:
-            raise Skip('no "if (ihour > 0) ish" line')
-        del L[i]
     # a file read before the time loop (e.g. grid information): the first file of the
     # simulation instead of the first one of yeari
     i = find(L, r'^\s*amonth = pad_int\(imonth, 2\)\s*$')
@@ -167,7 +163,7 @@ def convert(name, text):
             only(seg[k + 1:e], [r'nmonths\s*=\s*1'], 'year == yearf block')
             k = e + 1
             continue
-        if re.fullmatch(r'ntime\s*=\s*mydays\s*\*\s*nhours', s) or re.fullmatch(r'ntime\s*=\s*n_time_steps\(year, imonth, nmonths, ihour, (ostep|1)\)', s):
+        if re.fullmatch(r'ntime\s*=\s*mydays\s*\*\s*nhours', s) or re.fullmatch(r'ntime\s*=\s*n_time_steps\(year, imonth, iday, nmonths, ihour, (ostep|1)\)\s*(!.*)?', s):
             k += 1
             continue
         if re.fullmatch(r'if \(ihour > 0\) then', s):
