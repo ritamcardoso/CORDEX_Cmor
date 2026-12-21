@@ -95,7 +95,7 @@ do year = yeari, yearf
   do month = imonth, nmonths
     amonth = pad_int(month, 2)
     write(*,*) year, month
-    do day = 1, days(month)
+    do day = iday, days(month)
       aday = pad_int(day, 2)
       outvar_i = -1.
       do hour = ihour, 23
@@ -182,6 +182,7 @@ do year = yeari, yearf
       ttime(issh) = float(bdtime(1, issh)) + 12.
       outvar_h(:,:,issh) = real(nint(100.d0 * outvar_i, 8)) / 100.
     enddo
+    iday = 1
   enddo
 
   write(ayeari, '(i4)') year

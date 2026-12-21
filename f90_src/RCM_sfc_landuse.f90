@@ -98,7 +98,7 @@ do year = yeari, yearf,1
     amonth = pad_int(month, 2)
 
     ! Loop over days
-    do day = 1, ndays
+    do day = iday, ndays
       aday = pad_int(day, 2)
 
       ! Loop over hours
@@ -126,6 +126,7 @@ do year = yeari, yearf,1
       nhours=24
 !
     enddo             ! end day
+    iday = 1
   enddo               ! end month
 
   ! Write annual output using shared subroutine
