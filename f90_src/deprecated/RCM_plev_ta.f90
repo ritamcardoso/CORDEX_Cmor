@@ -60,7 +60,7 @@ do year = yeari, yearf,1
     days = days1
     mydays = 365
   endif
-  ntime = n_time_steps(year, imonth, nmonths, ihour, wp_step)
+  ntime = n_time_steps(year, imonth, 1, nmonths, ihour, wp_step)   ! from day 1 of imonth (the day loop starts at 1)
 
   allocate(ttime(ntime))
   allocate(bdtime(2, ntime))
