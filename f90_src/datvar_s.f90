@@ -84,6 +84,7 @@ integer :: xoffset, yoffset, ndays, nyr
 integer :: ish, isd, is3, is6, issh, iss3, iss6, issd, isdm, it, iz, isx, isy, iyl
 
 integer :: year, month, day, hour, dhour, nhours, mydays, yhours
+integer :: loop_iniyear   ! year counter from iniyear (the archived copies in deprecated/; not loop_year, the name of the year loops)
 integer :: ntime, ntime3, ntime6
 ! --- Variable calendar (programs of f90_src_varcalendar) ---
 ! sim_start, sim_end: first and last wrfout file of the simulation, 'YYYY-MM-DD_HH' (UTC),

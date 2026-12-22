@@ -41,15 +41,15 @@ nhours = 24
 ish = 0
 if (yeari /= iniyear) then
     nyr = yeari - iniyear
-    loop_year = iniyear
+    loop_iniyear = iniyear
     do iyl = 1, nyr, 1
-        if ((mod(loop_year, 4) == 0 .and. mod(loop_year, 100) /= 0) .or. mod(loop_year, 400) == 0) then
+        if ((mod(loop_iniyear, 4) == 0 .and. mod(loop_iniyear, 100) /= 0) .or. mod(loop_iniyear, 400) == 0) then
             yhours = 366 * nhours
         else
             yhours = 365 * nhours
         endif
         ish = ish + yhours
-        loop_year = loop_year + 1
+        loop_iniyear = loop_iniyear + 1
     enddo
 endif
 
