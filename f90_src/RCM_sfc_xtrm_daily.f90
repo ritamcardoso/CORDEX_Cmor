@@ -40,7 +40,7 @@ allocate(outvar_a(nlon,nlat))
 it = 0
 yearf=yeari+1
 !
-do year = yeari, yearf,1
+loop_year: do year = yeari, yearf,1
 
   write(ayear, '(i4)') year
  !
@@ -68,7 +68,7 @@ do year = yeari, yearf,1
   endif
 
   ! Loop over months
-  do month = imonth, nmonths, 1
+  loop_month: do month = imonth, nmonths, 1
 
     ndays = days(month)
     amonth = pad_int(month, 2)
@@ -80,7 +80,7 @@ do year = yeari, yearf,1
     write(*,*)year,month
 
     ! Loop over days
-   loop_d: do day = iday, ndays, 1
+   loop_day: do day = iday, ndays, 1
       aday = pad_int(day, 2)
 
 
@@ -106,7 +106,7 @@ do year = yeari, yearf,1
         if(it == 0)then
           it=it+1
 !
-          cycle loop_d
+          cycle loop_day
         endif
 
         ish = ish + 1
@@ -117,14 +117,14 @@ do year = yeari, yearf,1
 
         outvar_h(:,:,issh)=real(nint(xscale*wrfv2D(:,:), 8)/xscale)
 !
-    enddo  loop_d     ! end day
+    enddo loop_day    ! end day
     iday = 1
-  enddo               ! end month
+  enddo loop_month    ! end month
 
   write(ayearf, '(i4)') year
 
   imonth = 1
-enddo
+enddo loop_year
 !
 !  Write annual output using shared subroutine
 !

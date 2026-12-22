@@ -37,9 +37,9 @@ allocate(wrfv3D_u(nlon, nlat, nz), wrfv3D_v(nlon, nlat, nz))
 
 it = 0
 
-do vc_year = yeari, yearf
+loop_year: do vc_year = yeari, yearf
   ! the part of the year inside sim_start..sim_end (nothing to do if none)
-  if (.not. time_chunk(vc_year, ostep, .false.)) cycle
+  if (.not. time_chunk(vc_year, ostep, .false.)) cycle loop_year
   year = vc_year
 
   write(ayear, '(i4)') year
@@ -61,13 +61,13 @@ do vc_year = yeari, yearf
   ! Loop over months
   ! Loop over the files of the chunk: set_time_step sets year, month, day, hour,
   ! ayear, amonth, aday, ahour and infile
-  loop_h: do vc_ifl = 1, vc_nfiles
+  loop_hour: do vc_ifl = 1, vc_nfiles
     call set_time_step(vc_ifl)
 
         status = nf90_open(infile, nf90_nowrite, ncid)
         if (status /= nf90_noerr) then
             write(*,*) 'Warning: File skipped or missing: ', trim(infile)
-            cycle loop_h
+            cycle loop_hour
         endif
 
         if (it == 0) then
@@ -145,14 +145,14 @@ do vc_year = yeari, yearf
         outvar_h_u(:, :, issh) = outvar_u(:, :)
         outvar_h_v(:, :, issh) = outvar_v(:, :)
 
-      enddo loop_h    ! end of the files of the chunk
+      enddo loop_hour  ! end of the files of the chunk
 
   write(ayearf, '(i4)') year
   write(ayeari, '(i4)') year
 
   call write_dual_output
 
-enddo
+enddo loop_year
 
 contains
 

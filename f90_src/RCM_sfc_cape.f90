@@ -65,7 +65,7 @@ amonthi = pad_int(imonth, 2)
 adayi = pad_int(iday, 2)
 ahouri = pad_int(ihour, 2)
 
-do year = yeari, yearf
+loop_year: do year = yeari, yearf
   write(ayear, '(i4)') year
   if ((mod(year, 4) == 0 .and. mod(year, 100) /= 0) .or. mod(year, 400) == 0) then
     days = days2
@@ -78,12 +78,12 @@ do year = yeari, yearf
   allocate(outvar_h(nlon,nlat,ntime), cin_h(nlon,nlat,ntime), li_h(nlon,nlat,ntime))
   issh = 0
 
-  do month = imonth, nmonths
+  loop_month: do month = imonth, nmonths
     amonth = pad_int(month, 2)
     write(*,*) year, month
-    do day = iday, days(month)
+    loop_day: do day = iday, days(month)
       aday = pad_int(day, 2)
-      do hour = ihour, 23
+      loop_hour: do hour = ihour, 23
         ahour = pad_int(hour, 2)
         infile = trim(dir_in)//trim(wrfile)//'_d0'//trim(dom)//'_'//ayear//'-'//amonth//'-'//aday//'_'//ahour//'_00_00'
 
@@ -135,17 +135,17 @@ do year = yeari, yearf
         ttime(issh) = float(bdtime(1, issh))
 
         call calc_cape
-      enddo
+      enddo loop_hour
       ihour = 0
-    enddo
+    enddo loop_day
     iday = 1
-  enddo
+  enddo loop_month
 
   write(ayeari, '(i4)') year
   write(ayearf, '(i4)') year
   call write_output
   imonth = 1
-enddo
+enddo loop_year
 
 contains
 !

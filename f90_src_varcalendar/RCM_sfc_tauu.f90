@@ -37,9 +37,9 @@ allocate(ust(nlon,nlat))
 
 it = 0
 !
-do vc_year = yeari, yearf
+loop_year: do vc_year = yeari, yearf
   ! the part of the year inside sim_start..sim_end (nothing to do if none)
-  if (.not. time_chunk(vc_year, 1, .true.)) cycle
+  if (.not. time_chunk(vc_year, 1, .true.)) cycle loop_year
   year = vc_year
 
   write(ayear, '(i4)') year
@@ -66,7 +66,7 @@ do vc_year = yeari, yearf
   ! Loop over months
   ! Loop over the files of the chunk: set_time_step sets year, month, day, hour,
   ! ayear, amonth, aday, ahour and infile
-  loop_h: do vc_ifl = 1, vc_nfiles
+  loop_hour: do vc_ifl = 1, vc_nfiles
     call set_time_step(vc_ifl)
 
         status = nf90_open(infile, nf90_nowrite, ncid)
@@ -146,7 +146,7 @@ do vc_year = yeari, yearf
           it=it+1
 
           outvar_i=outvar
-          cycle loop_h
+          cycle loop_hour
         endif
 
         ish = ish + 1
@@ -159,12 +159,12 @@ do vc_year = yeari, yearf
 
         outvar_i=outvar
 !        
-      enddo loop_h    ! end of the files of the chunk
+      enddo loop_hour  ! end of the files of the chunk
 
   write(ayearf, '(i4)') year
 
   call write_output              ! one file per year (chunk)
-enddo
+enddo loop_year
 !
 contains
 !

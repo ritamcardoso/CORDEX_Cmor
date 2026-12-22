@@ -78,9 +78,9 @@ if (gust_b01) then
   allocate(vpt(nz), zcol(nz), dzcol(nz), dvpt(nz))
 endif
 
-do vc_year = yeari, yearf
+loop_year: do vc_year = yeari, yearf
   ! the hours of the year inside sim_start..sim_end (nothing to do if none)
-  if (.not. time_chunk(vc_year, 1, .false.)) cycle
+  if (.not. time_chunk(vc_year, 1, .false.)) cycle loop_year
   year = vc_year
   ! the complete days: from the first 00 UTC (vc_d0) to the last 23 UTC of the chunk
   vc_d0 = t_ch0 + modulo(-t_ch0, 24)
@@ -91,7 +91,7 @@ do vc_year = yeari, yearf
   endif
   if (vc_nd == 0) then
     write(*,*) 'wsgsmax: no complete day in ', year, ', nothing to write'
-    cycle
+    cycle loop_year
   endif
 
   ! one value per day: the maximum of the hourly gusts of that day
@@ -100,7 +100,7 @@ do vc_year = yeari, yearf
   issh = 0
 
   ! the 24 files of each complete day (file vc_ifl of the chunk is at t_ch0 + vc_ifl - 1)
-  loop_h: do vc_ifl = vc_d0 - t_ch0 + 1, vc_d0 - t_ch0 + 24 * vc_nd
+  loop_hour: do vc_ifl = vc_d0 - t_ch0 + 1, vc_d0 - t_ch0 + 24 * vc_nd
     call set_time_step(vc_ifl)
     if (hour == 0) outvar_i = -1.
 
@@ -183,12 +183,12 @@ do vc_year = yeari, yearf
       ttime(issh) = float(bdtime(1, issh)) + 12.
       outvar_h(:,:,issh) = real(nint(100.d0 * outvar_i, 8)) / 100.
     endif
-  enddo loop_h
+  enddo loop_hour
 
   write(ayeari, '(i4)') year
   write(ayearf, '(i4)') year
   call write_output
-enddo
+enddo loop_year
 
 contains
 !

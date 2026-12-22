@@ -82,7 +82,7 @@ integer, dimension(27), parameter :: nroot_usgs  = [1,3,3,3,3,3,3,3,3,3,4,4,4,4,
 integer :: yeari, iniyear, yearf, nmonths, imonth, iday, ihour, pyear
 integer :: xoffset, yoffset, ndays, nyr
 integer :: ish, isd, is3, is6, issh, iss3, iss6, issd, isdm, it, iz, isx, isy, iyl
-integer :: loop_year
+
 integer :: year, month, day, hour, dhour, nhours, mydays, yhours
 integer :: ntime, ntime3, ntime6
 ! --- Variable calendar (programs of f90_src_varcalendar) ---

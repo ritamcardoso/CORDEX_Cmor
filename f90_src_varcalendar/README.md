@@ -32,16 +32,16 @@ A year outside the period writes nothing. So does a chunk with no complete windo
 - **Made by `tools/make_varcalendar.py`** from the programs of `f90_src` (and `parallel/` from those of `f90_src_parallel`). The conversion is mechanical: the year/month/day/hour loops become one loop over the files of the chunk, and the rest of each program is unchanged:
 
   ```fortran
-  do vc_year = yeari, yearf
-    if (.not. time_chunk(vc_year, <step>, <interval>)) cycle   ! the part of the year in sim_start..sim_end
+  loop_year: do vc_year = yeari, yearf
+    if (.not. time_chunk(vc_year, <step>, <interval>)) cycle loop_year   ! the part of the year in sim_start..sim_end
     year = vc_year
     ...                                    ! allocations with ntime, as before
-    loop_h: do vc_ifl = 1, vc_nfiles
+    loop_hour: do vc_ifl = 1, vc_nfiles
       call set_time_step(vc_ifl)           ! year, month, day, hour, ayear ... ahour, infile
       ...                                  ! the body of the hour loop of f90_src
-    enddo loop_h
+    enddo loop_hour
     call write_output                      ! one file per year (chunk)
-  enddo
+  enddo loop_year
   ```
 
   `time_chunk`, `set_time_step` and `sim_period` are in `f90_src/shared_io_subs.f90`, and their variables are in `f90_src/datvar_s.f90`. Both modules are shared with `f90_src`; the programs there are unchanged.
