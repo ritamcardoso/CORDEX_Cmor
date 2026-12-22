@@ -8,16 +8,16 @@ hours ihour..23). The variable-calendar programs process, for each year yeari..y
 the part of the year inside the simulation period sim_start..sim_end of the grid ini
 (time_chunk and set_time_step in f90_src/shared_io_subs.f90):
 
-    do vc_year = yeari, yearf
-      if (.not. time_chunk(vc_year, <step>, <interval>)) cycle
+    loop_year: do vc_year = yeari, yearf
+      if (.not. time_chunk(vc_year, <step>, <interval>)) cycle loop_year
       year = vc_year
       ...
-      loop_h: do vc_ifl = 1, vc_nfiles
+      loop_hour: do vc_ifl = 1, vc_nfiles
         call set_time_step(vc_ifl)
         ... (the body of the hour loop of f90_src, unchanged) ...
-      enddo loop_h
+      enddo loop_hour
       call write_output            ! one file per year (chunk)
-    enddo
+    enddo loop_year
 
 The conversion is mechanical: the year/month/day/hour loops of the f90_src template are
 replaced as above, everything else is kept. A program that does not follow the template is
@@ -121,15 +121,15 @@ def convert(name, text):
         del L[i]
 
     # --- year loop
-    iy = find(L, r'^do year = yeari, yearf\s*(,\s*1)?\s*$')
+    iy = find(L, r'^(loop_year:\s*)?do year = yeari, yearf\s*(,\s*1)?\s*$')
     if iy < 0:
         raise Skip('no "do year = yeari, yearf" loop')
 
     # --- hour loop: the step between the files
-    ih = find(L, r'^\s*(loop_h:\s*)?do hour = ihour, ', iy)
+    ih = find(L, r'^\s*(loop_hour:\s*)?do hour = ihour, ', iy)
     if ih < 0:
-        raise Skip('no "loop_h: do hour" loop')
-    hl = re.sub(r'^loop_h:\s*', '', L[ih].strip())
+        raise Skip('no "loop_hour: do hour" loop')
+    hl = re.sub(r'^loop_hour:\s*', '', L[ih].strip())
     if re.fullmatch(r'do hour = ihour, nhours-1,1', hl) or re.fullmatch(r'do hour = ihour, 23', hl):
         step = '1'
     elif re.fullmatch(r'do hour = ihour, 23, ostep', hl):
@@ -139,16 +139,16 @@ def convert(name, text):
     if interval and step != '1':
         raise Skip('interval values with a step other than 1 hour')
 
-    L[iy] = 'do vc_year = yeari, yearf'
+    L[iy] = 'loop_year: do vc_year = yeari, yearf'
     L[iy + 1:iy + 1] = [
         '  ! the part of the year inside sim_start..sim_end (nothing to do if none)',
-        f"  if (.not. time_chunk(vc_year, {step}, .{'true' if interval else 'false'}.)) cycle",
+        f"  if (.not. time_chunk(vc_year, {step}, .{'true' if interval else 'false'}.)) cycle loop_year",
         '  year = vc_year']
 
     # --- between the year loop and the hour loop: drop the per-run time bookkeeping of
     #     the f90_src template, keep the rest (allocations ...)
-    ih = find(L, r'^\s*(loop_h:\s*)?do hour = ihour, ', iy)
-    im = find(L, r'^\s*do month = imonth, nmonths', iy, ih)
+    ih = find(L, r'^\s*(loop_hour:\s*)?do hour = ihour, ', iy)
+    im = find(L, r'^\s*(loop_month:\s*)?do month = imonth, nmonths', iy, ih)
     if im < 0:
         raise Skip('no month loop')
     seg = L[iy + 4:im]
@@ -180,8 +180,8 @@ def convert(name, text):
     L[iy + 4:im] = out
 
     # --- month/day/hour loop headers -> one loop over the files of the chunk
-    im = find(L, r'^\s*do month = imonth, nmonths', iy)
-    ih = find(L, r'^\s*(loop_h:\s*)?do hour = ihour, ', im)
+    im = find(L, r'^\s*(loop_month:\s*)?do month = imonth, nmonths', iy)
+    ih = find(L, r'^\s*(loop_hour:\s*)?do hour = ihour, ', im)
     ii = find(L, r'^\s*infile\s*=\s*trim\((filename\)|dir_in\).*)\s*$', ih)
     if ii < 0 or ii - ih > 8:
         raise Skip('no "infile = ..." after the hour loop')
@@ -212,11 +212,11 @@ def convert(name, text):
             continue
         hdr2.append(hdr[k])
         k += 1
-    only(hdr2, [r'do month = imonth, nmonths\s*(,\s*1)?', r'ndays\s*=\s*days\(month\)',
+    only(hdr2, [r'(loop_month:\s*)?do month = imonth, nmonths\s*(,\s*1)?', r'ndays\s*=\s*days\(month\)',
                 r'amonth\s*=\s*pad_int\(month, 2\)', r'write\(\*,\*\)\s*year,\s*month',
                 r"write\(\*,\*\) 'Processing Year: ', year, ' Month: ', month",
-                r'do day = (1|iday), (ndays|days\(month\))', r'aday(_pad)?\s*=\s*pad_int\(day, 2\)',
-                r'(loop_h:\s*)?do hour = .*', r'ahour\s*=\s*pad_int\(hour, 2\)',
+                r'(loop_day:\s*)?do day = (1|iday), (ndays|days\(month\))', r'aday(_pad)?\s*=\s*pad_int\(day, 2\)',
+                r'(loop_hour:\s*)?do hour = .*', r'ahour\s*=\s*pad_int\(hour, 2\)',
                 r"(filename|infile) = trim\(dir_in\)//trim\(wrfile\)//'_d0'//trim\(dom\)//'_'//ayear//'-'//amonth//'-'//aday(_pad)?//'_'//ahour//'_00_00'",
                 r'infile\s*=\s*trim\(filename\)'], 'loop headers')
     ind = re.match(r'\s*', L[im]).group(0)
@@ -230,18 +230,18 @@ def convert(name, text):
         elif s and not re.fullmatch(r'ihour\s*=\s*0|nhours\s*=\s*24', s):
             raise Skip(f'after the end of the hour loop: "{s}"')
         k += 1
-    L[ie] = re.match(r'\s*', L[ie]).group(0) + 'enddo loop_h    ! end of the files of the chunk'
+    L[ie] = re.match(r'\s*', L[ie]).group(0) + 'enddo loop_hour  ! end of the files of the chunk'
     del L[ie + 1:k]
     L[im:ii + 1] = [
         ind + '! Loop over the files of the chunk: set_time_step sets year, month, day, hour,',
         ind + '! ayear, amonth, aday, ahour and infile',
-        ind + 'loop_h: do vc_ifl = 1, vc_nfiles',
+        ind + 'loop_hour: do vc_ifl = 1, vc_nfiles',
         ind + '  call set_time_step(vc_ifl)']
 
-    ie = find(L, r'^\s*enddo loop_h    ! end of the files of the chunk', im)
+    ie = find(L, r'^\s*enddo loop_hour  ! end of the files of the chunk', im)
 
     # --- interval programs: write each year (chunk) inside the year loop
-    iyend = find(L, r'^enddo\s*(!.*)?$', ie)
+    iyend = find(L, r'^enddo( loop_year)?\s*(!.*)?$', ie)
     if iyend < 0:
         raise Skip('end of the year loop not found')
     if interval:

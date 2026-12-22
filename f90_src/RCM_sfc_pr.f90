@@ -41,7 +41,7 @@ allocate(acc_c(nlon,nlat), acc_nc(nlon,nlat), rainsh_i(nlon,nlat))
 it = 0
 yearf=yeari+1
 !
-do year = yeari, yearf,1
+loop_year: do year = yeari, yearf,1
 
   write(ayear, '(i4)') year
  !
@@ -69,7 +69,7 @@ do year = yeari, yearf,1
   endif
 
   ! Loop over months
-  do month = imonth, nmonths
+  loop_month: do month = imonth, nmonths
 
     ndays = days(month)
     amonth = pad_int(month, 2)
@@ -82,11 +82,11 @@ do year = yeari, yearf,1
     write(*,*)year,month
 
     ! Loop over days
-    do day = iday, ndays
+    loop_day: do day = iday, ndays
       aday = pad_int(day, 2)
 
       ! Loop over hours
-      loop_h: do hour = ihour, nhours-1,1
+      loop_hour: do hour = ihour, nhours-1,1
 
         ahour = pad_int(hour, 2)
 
@@ -150,7 +150,7 @@ do year = yeari, yearf,1
           outvar_dbl_i=outvar_dbl
           rainsh_i=rainsh
 
-          cycle loop_h
+          cycle loop_hour
         endif
 
         ish = ish + 1
@@ -169,20 +169,20 @@ do year = yeari, yearf,1
         outvar_dbl_i=outvar_dbl
         rainsh_i=rainsh
 
-      enddo loop_h    ! end hour
+      enddo loop_hour  ! end hour
 !
       ihour=0
       nhours=24
 !
-    enddo             ! end day
+    enddo loop_day    ! end day
     iday = 1
-  enddo               ! end month
+  enddo loop_month    ! end month
 
   ! Write annual output using shared subroutine
   write(ayearf, '(i4)') year
 
   imonth = 1
-enddo
+enddo loop_year
 !
 !  Write output
 !

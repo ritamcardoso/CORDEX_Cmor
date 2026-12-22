@@ -40,7 +40,7 @@ allocate(wrfv3D(nlon, nlat, nz))
 allocate(psf(nlon, nlat))
 
 it = 0
-do year = yeari, yearf,1
+loop_year: do year = yeari, yearf,1
 
   write(ayear, '(i4)') year
   issh = 0
@@ -60,17 +60,17 @@ do year = yeari, yearf,1
   allocate(outvar_h(nlon, nlat, ntime))
 
   ! Loop over months
-  do month = imonth, nmonths,1
+  loop_month: do month = imonth, nmonths,1
 
     ndays = days(month)
     amonth = pad_int(month, 2)
 
     ! Loop over days
-    do day = iday, ndays
+    loop_day: do day = iday, ndays
       aday = pad_int(day, 2)
 
       ! Loop over hours
-      loop_h: do hour = ihour, nhours-1,1
+      loop_hour: do hour = ihour, nhours-1,1
 
         ahour = pad_int(hour, 2)
 
@@ -131,14 +131,14 @@ do year = yeari, yearf,1
 
         outvar_h(:, :, issh) = outvar(:, :)
 
-      enddo loop_h    ! end hour
+      enddo loop_hour  ! end hour
 !
       ihour=0
       nhours=24
 !
-    enddo             ! end day
+    enddo loop_day    ! end day
     iday = 1
-  enddo               ! end month
+  enddo loop_month    ! end month
 
   ! Write annual output using shared subroutine
   write(ayearf, '(i4)') year
@@ -147,7 +147,7 @@ do year = yeari, yearf,1
   call write_output
 
   imonth = 1
-enddo
+enddo loop_year
 
 contains
 !

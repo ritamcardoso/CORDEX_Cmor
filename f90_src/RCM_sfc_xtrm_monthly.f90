@@ -38,7 +38,7 @@ allocate(outvar_a(nlon,nlat))
 
 it = 0
 !
-do year = yeari, yearf,1
+loop_year: do year = yeari, yearf,1
 
   write(ayear, '(i4)') year
  !
@@ -62,7 +62,7 @@ do year = yeari, yearf,1
   endif
 
   ! Loop over months
-  do month = imonth, nmonths, 1
+  loop_month: do month = imonth, nmonths, 1
 
     ndays = days(month)
     amonth = pad_int(month, 2)
@@ -89,7 +89,7 @@ do year = yeari, yearf,1
     call ncerror(status,'closing '//trim(infile))
 
     ! Loop over days
-   loop_d: do day = iday, ndays, 1
+   loop_day: do day = iday, ndays, 1
       aday = pad_int(day, 2)
 !
 ! Compute variable
@@ -104,12 +104,12 @@ do year = yeari, yearf,1
 
         outvar_h(:,:,issh)=real(nint(xscale*wrfv3D(:,:,day), 8)/xscale)
 !
-    enddo  loop_d     ! end day
+    enddo loop_day    ! end day
 
     deallocate(wrfv3D)
     iday = 1
 
-  enddo               ! end month
+  enddo loop_month    ! end month
 
   write(ayearf, '(i4)') year+1
 !
@@ -118,7 +118,7 @@ do year = yeari, yearf,1
    call write_output
 
   imonth = 1
-enddo
+enddo loop_year
 !
 contains
 !

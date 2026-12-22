@@ -24,15 +24,15 @@ nhours = 24
 ish = 0
 if (yeari /= iniyear) then
     nyr = yeari - iniyear
-    loop_year = iniyear
+    loop_iniyear = iniyear
     do iyl = 1, nyr, 1
-        if ((mod(loop_year, 4) == 0 .and. mod(loop_year, 100) /= 0) .or. mod(loop_year, 400) == 0) then
+        if ((mod(loop_iniyear, 4) == 0 .and. mod(loop_iniyear, 100) /= 0) .or. mod(loop_iniyear, 400) == 0) then
             yhours = 366 * nhours
         else
             yhours = 365 * nhours
         endif
         ish = ish + yhours
-        loop_year = loop_year + 1
+        loop_iniyear = loop_iniyear + 1
     enddo
 endif
 
@@ -63,7 +63,7 @@ do year = yeari, yearf,1
     days = days1
     mydays = 365
   endif
-  ntime = n_time_steps(year, imonth, nmonths, ihour, ostep)
+  ntime = n_time_steps(year, imonth, 1, nmonths, ihour, ostep)   ! from day 1 of imonth (the day loop starts at 1)
 
   allocate(ttime(ntime))
   allocate(bdtime(2, ntime))

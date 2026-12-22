@@ -82,8 +82,9 @@ integer, dimension(27), parameter :: nroot_usgs  = [1,3,3,3,3,3,3,3,3,3,4,4,4,4,
 integer :: yeari, iniyear, yearf, nmonths, imonth, iday, ihour, pyear
 integer :: xoffset, yoffset, ndays, nyr
 integer :: ish, isd, is3, is6, issh, iss3, iss6, issd, isdm, it, iz, isx, isy, iyl
-integer :: loop_year
+
 integer :: year, month, day, hour, dhour, nhours, mydays, yhours
+integer :: loop_iniyear   ! year counter from iniyear (archived copies in deprecated/; loop_year names the year loops)
 integer :: ntime, ntime3, ntime6
 ! --- Variable calendar (programs of f90_src_varcalendar) ---
 ! sim_start, sim_end: first and last wrfout file of the simulation, 'YYYY-MM-DD_HH' (UTC),
@@ -142,6 +143,7 @@ real(kind=8), dimension(:), allocatable :: buoy_c, zrel_c, ben_c   ! one column,
 
 ! Real 2D Allocatable Arrays
 real, dimension(:,:), allocatable :: sftlf, hgt, pblh
+real, dimension(:,:), allocatable :: runsf   ! RUNSF (the archived deprecated/RCM_sfc_mrro.f90)
 real, dimension(:,:), allocatable :: msftx, msfty     ! map scale factors (RCM_fx_areacella)
 real(8), dimension(:,:), allocatable :: czen          ! RCM_sfc_sund: cosine of the solar zenith angle (calc_coszen)
 real, dimension(:,:), allocatable :: lsm_a, lsm_b, lsm_c   ! further Noah-MP 2-D fields (RCM_sfc_interception, RCM_sfc_cVeg)

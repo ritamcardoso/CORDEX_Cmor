@@ -36,10 +36,10 @@ nhours = 24
 ! --- Main Processing Loops ---
 allocate(outvar_a(nlon,nlat))
 
-do vc_year = yeari, yearf
+loop_year: do vc_year = yeari, yearf
   ! the days of the year with complete statistics (as interval values of 24 hours: day d
   ! from 00 UTC to day d+1 00 UTC, inside sim_start..sim_end); nothing to do if none
-  if (.not. time_chunk(vc_year, 24, .true.)) cycle
+  if (.not. time_chunk(vc_year, 24, .true.)) cycle loop_year
   year = vc_year
   write(ayear, '(i4)') year
   write(ayeari,'(i4)') year
@@ -50,7 +50,7 @@ do vc_year = yeari, yearf
 
   ! the days of the chunk, month by month (one wrfxtrm file a month)
   vc_k = 1
-  do while (vc_k <= ntime)
+  loop_month: do while (vc_k <= ntime)
     call set_time_step(vc_k)                         ! year, month, day of day vc_k
     vc_nd = min(days(month) - day + 1, ntime - vc_k + 1)  ! days of the chunk in this month
     ! the file of the month: from 00 UTC of its first day, or of the first day of the simulation
@@ -76,7 +76,7 @@ do vc_year = yeari, yearf
     status=nf90_close(ncid)
     call ncerror(status,'closing '//trim(infile))
 
-    do vc_kf = 1, vc_nd
+    loop_day: do vc_kf = 1, vc_nd
       issh = issh + 1
       ish = (t_ch0 / 24) + issh                         ! days since iniyear at the end of the day
       ttime(issh) = float(ish) - 0.5
@@ -84,11 +84,11 @@ do vc_year = yeari, yearf
       bdtime(2, issh) = ish
 
       outvar_h(:,:,issh)=real(nint(xscale*wrfv3D(:,:,vc_kf), 8)/xscale)
-    enddo
+    enddo loop_day
 
     deallocate(wrfv3D)
     vc_k = vc_k + vc_nd
-  enddo
+  enddo loop_month
 
   write(ayearf, '(i4)') year
 !
@@ -96,7 +96,7 @@ do vc_year = yeari, yearf
 !
   call write_output
 
-enddo
+enddo loop_year
 !
 contains
 !
